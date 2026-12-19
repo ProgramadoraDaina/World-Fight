@@ -13,7 +13,7 @@ Reloj::Reloj(int timeMinutos) : minutos(timeMinutos-1) {
        Ejemplo: 5 minutos de juego → cronómetro inicia en 04:59 */
 
     // Carga y configura la fuente para el texto del cronómetro
-    font.loadFromFile("src/fonts/Kanit.ttf");
+    font.loadFromFile("assets/fonts/Kanit.ttf");
     relojText.setFont(font);
     relojText.setString("00:00");                  // Texto inicial
     relojText.setFillColor(Color{204, 0, 0});      // Color rojo

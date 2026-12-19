@@ -19,7 +19,7 @@ Combate::Combate(string Jugador_uno, string Jugador_dos, RenderWindow &window)
 
 
     // Cargar fuentes y textos
-    m_f1.loadFromFile("Src/fonts/arcade.ttf");/**cargo la fuente arcade.ttf para dibujar textos HUD(informacion que aparece en
+    m_f1.loadFromFile("assets/fonts/arcade.ttf");/**cargo la fuente arcade.ttf para dibujar textos HUD(informacion que aparece en
                                               pantalla para saber el estado de tu personaje, como en este juego es la barra de
                                               vida, y en otros juegos, el nombre, la foto de el), rótulos, etc.*/
 
@@ -77,10 +77,10 @@ Combate::Combate(string Jugador_uno, string Jugador_dos, RenderWindow &window)
     fondo.setFondoCombate(camara);/**preparo el fondo del combate (capas parallax, suelo físico, márgenes) y lo vinculo con la
                                   view de combate (camara)*/
 
-    if (!indicadorTexP1.loadFromFile("src/Fondo/P1.png"))
-        throw std::runtime_error("Error cargando src/Fondo/P1.png");
-    if (!indicadorTexP2.loadFromFile("src/Fondo/P2.png"))
-        throw std::runtime_error("Error cargando src/Fondo/P2.png");/**cargo las texturas de los indicadores “P1” y “P2”; si
+    if (!indicadorTexP1.loadFromFile("assets/Fondo/P1.png"))
+        throw std::runtime_error("Error cargando assets/Fondo/P1.png");
+    if (!indicadorTexP2.loadFromFile("assets/Fondo/P2.png"))
+        throw std::runtime_error("Error cargando assets/Fondo/P2.png");/**cargo las texturas de los indicadores “P1” y “P2”; si
                                                                    fallan, lanzo un error para que el juego no continúe sin HUD
                                                                    clave*/
     p1.setIndicadorTexture(indicadorTexP1);

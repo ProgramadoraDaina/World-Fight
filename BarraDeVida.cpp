@@ -4,9 +4,9 @@
 // Constructor
 BarraDeVida::BarraDeVida(bool jugador1) : jugador_uno(jugador1) {
 	// Carga las texturas
-	bg_tex.loadFromFile("src/Fondo/no_health.png");
-	frame_tex.loadFromFile("src/Fondo/Barra de Vida Vacia.png");
-	vidas_tex.loadFromFile("src/Fondo/Linea de Vida.png");
+	bg_tex.loadFromFile("assets/Fondo/no_health.png");
+	frame_tex.loadFromFile("assets/Fondo/Barra de Vida Vacia.png");
+	vidas_tex.loadFromFile("assets/Fondo/Linea de Vida.png");
 
 	// Setea las texturas en el sprite correspondiente
 	bg_spr.setTexture(bg_tex);

@@ -7,13 +7,13 @@ using namespace sf;       // Permite usar clases de SFML sin prefijo sf::
 
 
 Selector::Selector() {
-    m_f1.loadFromFile("Src/fonts/arcade.ttf");
+    m_f1.loadFromFile("assets/fonts/arcade.ttf");
 
     // Fondo
-    m_tex_fondo.loadFromFile("src/Fondo degradado.png");
+    m_tex_fondo.loadFromFile("assets/Fondo degradado.png");
     m_spr_fondo.setTexture(m_tex_fondo);
 
-    m_tex_logo.loadFromFile("src/world fight titulo del juego.png");
+    m_tex_logo.loadFromFile("assets/world fight titulo del juego.png");
     m_spr_logo.setTexture(m_tex_logo);
 
     // Resolución actual
@@ -37,10 +37,10 @@ Selector::Selector() {
     m_spr_logo.setPosition(20.f * uiScale, 10.f * uiScale);
 
     // Cargar texturas de personajes
-    m_ryu.loadFromFile("src/ryu estatico.png");
-    m_joseph.loadFromFile("src/joseph.png");
-    m_moon.loadFromFile("src/Moon estatico.png");
-    m_camila.loadFromFile("src/camila estatico.png");
+    m_ryu.loadFromFile("assets/ryu estatico.png");
+    m_joseph.loadFromFile("assets/joseph.png");
+    m_moon.loadFromFile("assets/Moon estatico.png");
+    m_camila.loadFromFile("assets/camila estatico.png");
 
     ryu_sprite.setTexture(m_ryu);
     ryu_sprite.setTextureRect(sf::IntRect(55, 40, 425, 425));

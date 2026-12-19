@@ -18,13 +18,13 @@ Archivo::Archivo(std::string fnombre, int GanadorPuntos, bool puedeGuardar)
 {
 
     // Fuente
-    m_f1.loadFromFile("Src/fonts/arcade.ttf");
+    m_f1.loadFromFile("assets/fonts/arcade.ttf");
 
     // Fondo
-    m_tex_fondodegradado.loadFromFile("src/Fondo degradado.png");
+    m_tex_fondodegradado.loadFromFile("assets/Fondo degradado.png");
     m_spr_fondodegradado.setTexture(m_tex_fondodegradado);
 
-    m_tex_logo.loadFromFile("Src/world fight titulo del juego.png");
+    m_tex_logo.loadFromFile("assets/world fight titulo del juego.png");
     m_spr_logo.setTexture(m_tex_logo);
 
     // Resolución actual

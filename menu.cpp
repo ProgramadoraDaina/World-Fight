@@ -8,13 +8,13 @@
 Menu::Menu()
 {
     // Fuente y textos
-    m_f1.loadFromFile("Src/fonts/arcade.ttf");
+    m_f1.loadFromFile("assets/fonts/arcade.ttf");
 
     // Fondo
-    m_tex_fondo.loadFromFile("src/Fondo degradado.png");
+    m_tex_fondo.loadFromFile("assets/Fondo degradado.png");
     m_spr_fondo.setTexture(m_tex_fondo);
 
-    m_tex_logo.loadFromFile("src/world fight titulo del juego.png");
+    m_tex_logo.loadFromFile("assets/world fight titulo del juego.png");
     m_spr_logo.setTexture(m_tex_logo);
 
     // Obtener resolución actual
