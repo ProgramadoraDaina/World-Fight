@@ -13,7 +13,11 @@
 
 namespace wf::app {
 
+enum class StartScene { Menu, Instructions };
+
 struct GameOptions {
+    // Dev only: scene shown at startup (--start-scene).
+    StartScene startScene = StartScene::Menu;
     // When set, the game exits after this many rendered frames (automated smoke tests).
     std::optional<std::uint64_t> maxFrames;
     // Dev only: with maxFrames, saves the last rendered frame as a BMP before exiting.

@@ -28,6 +28,16 @@ int main(int argc, char* argv[]) {
                 return 1;
             }
             options.screenshotPath = argv[++i];
+        } else if (std::strcmp(argv[i], "--start-scene") == 0) {
+            const std::string_view name = (i + 1 < argc) ? argv[++i] : std::string_view{};
+            if (name == "menu") {
+                options.startScene = wf::app::StartScene::Menu;
+            } else if (name == "instructions") {
+                options.startScene = wf::app::StartScene::Instructions;
+            } else {
+                SDL_Log("--start-scene expects 'menu' or 'instructions'");
+                return 1;
+            }
         }
     }
     if (options.screenshotPath && !options.maxFrames) {

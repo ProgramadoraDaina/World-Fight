@@ -2,6 +2,7 @@
 
 #include "infra/SdlContext.h"
 #include "ui/Backdrop.h"
+#include "ui/InstructionsScene.h"
 #include "ui/PlaceholderScene.h"
 
 #include <algorithm>
@@ -93,7 +94,11 @@ void MenuScene::activate(int index) {
         }
         return "";
     }();
-    // Selector, leaderboard and instructions are not ported yet.
+    if (buttons_[static_cast<std::size_t>(index)].destination == Destination::Instructions) {
+        context_.scenes.requestChange(std::make_unique<InstructionsScene>(context_));
+        return;
+    }
+    // Selector and leaderboard are not ported yet.
     context_.scenes.requestChange(std::make_unique<PlaceholderScene>(context_, title));
 }
 

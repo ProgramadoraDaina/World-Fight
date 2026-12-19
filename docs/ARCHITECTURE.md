@@ -29,9 +29,9 @@ Key decisions:
 - `SceneManager` only stores a *pending* scene; the swap happens at the end of the frame
   (`applyPendingChange`). This fixes the legacy use-after-free where a scene deleted itself
   from inside its own event handler.
-- Scenes receive a `ui::SceneContext` (references to `TextureCache`, `FontCache` and `SceneControl`) in their constructor, so they can load resources and create the next scene without including `app`. Current scenes: `MenuScene` (initial; keyboard, mouse and gamepad), `PlaceholderScene` (stand-in for Selector, Instructions and Leaderboard until ported; ESC returns to the menu).
+- Scenes receive a `ui::SceneContext` (references to `TextureCache`, `FontCache` and `SceneControl`) in their constructor, so they can load resources and create the next scene without including `app`. Current scenes: `MenuScene` (initial; keyboard, mouse and gamepad), `InstructionsScene` (how to play; ESC, the back button or gamepad B return to the menu), `PlaceholderScene` (stand-in for Selector and Leaderboard until ported; ESC returns to the menu).
 - Text: `infra::FontCache` caches `TTF_Font` by (path, size); `infra::TextLabel` caches its rendered texture and only re-renders when text or color changes. `infra::GamepadManager` opens gamepads on hot-plug.
-- Dev option: `--screenshot <file.bmp> --smoke-frames N` saves the last rendered frame before exiting.
+- Dev options: `--screenshot <file.bmp> --smoke-frames N` saves the last rendered frame before exiting; `--start-scene <menu|instructions>` starts directly in that scene.
 - Logical presentation 1280x720 with letterbox: scenes use logical coordinates and scale to any window size.
 - Assets live in `assets/`; the build copies them next to the exe, and the game resolves them at runtime as `<exe dir>/assets` (`infra::resolveAssetRoot`). Set the env var `WF_ASSET_ROOT` to override the location during development.
 

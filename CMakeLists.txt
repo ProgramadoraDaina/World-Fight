@@ -22,6 +22,7 @@ add_executable(world_fight
     src/infra/SdlContext.cpp
     src/infra/TextureCache.cpp
     src/ui/Backdrop.cpp
+    src/ui/InstructionsScene.cpp
     src/ui/MenuScene.cpp
     src/ui/PlaceholderScene.cpp
 )

@@ -1,6 +1,7 @@
 #include "app/Game.h"
 
 #include "infra/Screenshot.h"
+#include "ui/InstructionsScene.h"
 #include "ui/MenuScene.h"
 #include "ui/SceneContext.h"
 
@@ -13,7 +14,12 @@ namespace wf::app {
 
 Game::Game(GameOptions options)
     : options_(options), sdl_(), textures_(sdl_.renderer(), infra::resolveAssetRoot()), fonts_(infra::resolveAssetRoot()) {
-    scenes_.requestChange(std::make_unique<ui::MenuScene>(ui::SceneContext{textures_, fonts_, scenes_}));
+    const ui::SceneContext context{textures_, fonts_, scenes_};
+    if (options_.startScene == StartScene::Instructions) {
+        scenes_.requestChange(std::make_unique<ui::InstructionsScene>(context));
+    } else {
+        scenes_.requestChange(std::make_unique<ui::MenuScene>(context));
+    }
     scenes_.applyPendingChange();
 }
 
