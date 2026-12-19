@@ -6,7 +6,7 @@ World Fight is being migrated from SFML 2 (legacy, repo root) to SDL3 (new code,
 
 ```
 src/
-  core/    pure game rules, NO SDL includes
+  core/    pure game rules, NO SDL includes (static lib `world_fight_core`; unit-tested)
   app/     game loop, scene management (orchestration)
   infra/   SDL adapters: window/renderer, textures, (later) audio, input, fonts
   ui/      scenes and presentation
@@ -29,11 +29,21 @@ Key decisions:
 - `SceneManager` only stores a *pending* scene; the swap happens at the end of the frame
   (`applyPendingChange`). This fixes the legacy use-after-free where a scene deleted itself
   from inside its own event handler.
-- Scenes receive a `ui::SceneContext` (references to `TextureCache`, `FontCache` and `SceneControl`) in their constructor, so they can load resources and create the next scene without including `app`. Current scenes: `MenuScene` (initial; keyboard, mouse and gamepad), `InstructionsScene` (how to play; ESC, the back button or gamepad B return to the menu), `PlaceholderScene` (stand-in for Selector and Leaderboard until ported; ESC returns to the menu).
+- Scenes receive a `ui::SceneContext` (references to `TextureCache`, `FontCache` and `SceneControl`) in their constructor, so they can load resources and create the next scene without including `app`. Current scenes: `MenuScene` (initial; keyboard, mouse and gamepad), `InstructionsScene` (how to play; ESC, the back button or gamepad B return to the menu), `SelectorScene` (character selection: P1 = WASD / left click / gamepad 1, P2 = arrows / right click / gamepad 2; Enter, Space or the Jugar button starts the fight once both picked), `PlaceholderScene` (stand-in for Leaderboard and, until combat is ported, for the fight screen, which shows the chosen matchup as subtitle; ESC returns to the menu).
+- `core` content so far: `Roster` (character ids, display names, grid columns) and `CharacterSelection` (the two players' picks; both may pick the same fighter, as in the legacy game). Asset paths and portrait crops are presentation data and live in `ui/CharacterArt`, never in `core`. The scene only turns input into calls on the model and draws it.
 - Text: `infra::FontCache` caches `TTF_Font` by (path, size); `infra::TextLabel` caches its rendered texture and only re-renders when text or color changes. `infra::GamepadManager` opens gamepads on hot-plug.
-- Dev options: `--screenshot <file.bmp> --smoke-frames N` saves the last rendered frame before exiting; `--start-scene <menu|instructions>` starts directly in that scene.
+- Dev options: `--screenshot <file.bmp> --smoke-frames N` saves the last rendered frame before exiting; `--start-scene <menu|instructions|selector>` starts directly in that scene.
 - Logical presentation 1280x720 with letterbox: scenes use logical coordinates and scale to any window size.
 - Assets live in `assets/`; the build copies them next to the exe, and the game resolves them at runtime as `<exe dir>/assets` (`infra::resolveAssetRoot`). Set the env var `WF_ASSET_ROOT` to override the location during development.
+
+## Tests
+
+`core` is covered by `world_fight_core_tests` (tiny assert-based harness in `tests/core/TestHarness.h`, no external framework), registered with CTest:
+
+```
+cmake --build --preset debug
+ctest --preset debug          # or: ctest --test-dir build/debug --output-on-failure
+```
 
 ## Strangler plan
 

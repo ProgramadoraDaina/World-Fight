@@ -13,7 +13,7 @@
 
 namespace wf::app {
 
-enum class StartScene { Menu, Instructions };
+enum class StartScene { Menu, Instructions, Selector };
 
 struct GameOptions {
     // Dev only: scene shown at startup (--start-scene).

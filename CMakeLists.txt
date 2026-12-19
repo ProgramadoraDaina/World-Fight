@@ -10,6 +10,27 @@ find_package(SDL3 CONFIG REQUIRED)
 find_package(SDL3_image CONFIG REQUIRED)
 find_package(SDL3_ttf CONFIG REQUIRED)
 
+enable_testing()
+
+# Pure game rules: standard library only, no SDL (see docs/ARCHITECTURE.md).
+add_library(world_fight_core STATIC
+    src/core/CharacterSelection.cpp
+    src/core/Roster.cpp
+)
+target_include_directories(world_fight_core PUBLIC src)
+target_compile_options(world_fight_core PRIVATE -Wall -Wextra -Wpedantic)
+
+add_executable(world_fight_core_tests
+    tests/core/CharacterSelectionTests.cpp
+    tests/core/main.cpp
+)
+target_link_libraries(world_fight_core_tests PRIVATE world_fight_core)
+target_compile_options(world_fight_core_tests PRIVATE -Wall -Wextra -Wpedantic)
+if(MINGW)
+    target_link_options(world_fight_core_tests PRIVATE -static-libgcc -static-libstdc++)
+endif()
+add_test(NAME core COMMAND world_fight_core_tests)
+
 add_executable(world_fight
     src/main.cpp
     src/app/Game.cpp
@@ -22,9 +43,11 @@ add_executable(world_fight
     src/infra/SdlContext.cpp
     src/infra/TextureCache.cpp
     src/ui/Backdrop.cpp
+    src/ui/CharacterArt.cpp
     src/ui/InstructionsScene.cpp
     src/ui/MenuScene.cpp
     src/ui/PlaceholderScene.cpp
+    src/ui/SelectorScene.cpp
 )
 
 target_include_directories(world_fight PRIVATE src)
@@ -41,6 +64,7 @@ endif()
 set_target_properties(world_fight PROPERTIES WIN32_EXECUTABLE "$<CONFIG:Release>")
 
 target_link_libraries(world_fight PRIVATE
+    world_fight_core
     SDL3::SDL3
     SDL3_image::SDL3_image
     SDL3_ttf::SDL3_ttf

@@ -11,7 +11,8 @@ namespace wf::ui {
 // Stand-in for a destination that is not ported yet. ESC goes back to the main menu.
 class PlaceholderScene final : public Scene {
 public:
-    PlaceholderScene(SceneContext context, const std::string& title);
+    // A non-empty subtitle is shown under the title (e.g. the chosen fighters).
+    PlaceholderScene(SceneContext context, const std::string& title, const std::string& subtitle = "");
 
     void handleEvent(const SDL_Event& event) override;
     void update(double dt) override;
@@ -21,6 +22,7 @@ private:
     SceneContext context_;
     SDL_Texture* background_;
     infra::TextLabel title_;
+    infra::TextLabel subtitle_;
     infra::TextLabel soon_;
     infra::TextLabel hint_;
 };

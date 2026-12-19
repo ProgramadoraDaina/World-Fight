@@ -4,6 +4,7 @@
 #include "ui/InstructionsScene.h"
 #include "ui/MenuScene.h"
 #include "ui/SceneContext.h"
+#include "ui/SelectorScene.h"
 
 #include <SDL3/SDL.h>
 
@@ -17,6 +18,8 @@ Game::Game(GameOptions options)
     const ui::SceneContext context{textures_, fonts_, scenes_};
     if (options_.startScene == StartScene::Instructions) {
         scenes_.requestChange(std::make_unique<ui::InstructionsScene>(context));
+    } else if (options_.startScene == StartScene::Selector) {
+        scenes_.requestChange(std::make_unique<ui::SelectorScene>(context));
     } else {
         scenes_.requestChange(std::make_unique<ui::MenuScene>(context));
     }

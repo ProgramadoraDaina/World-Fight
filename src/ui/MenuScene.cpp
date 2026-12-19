@@ -4,6 +4,7 @@
 #include "ui/Backdrop.h"
 #include "ui/InstructionsScene.h"
 #include "ui/PlaceholderScene.h"
+#include "ui/SelectorScene.h"
 
 #include <algorithm>
 #include <iterator>
@@ -98,7 +99,11 @@ void MenuScene::activate(int index) {
         context_.scenes.requestChange(std::make_unique<InstructionsScene>(context_));
         return;
     }
-    // Selector and leaderboard are not ported yet.
+    if (buttons_[static_cast<std::size_t>(index)].destination == Destination::Play) {
+        context_.scenes.requestChange(std::make_unique<SelectorScene>(context_));
+        return;
+    }
+    // The leaderboard is not ported yet.
     context_.scenes.requestChange(std::make_unique<PlaceholderScene>(context_, title));
 }
 

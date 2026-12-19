@@ -34,8 +34,10 @@ int main(int argc, char* argv[]) {
                 options.startScene = wf::app::StartScene::Menu;
             } else if (name == "instructions") {
                 options.startScene = wf::app::StartScene::Instructions;
+            } else if (name == "selector") {
+                options.startScene = wf::app::StartScene::Selector;
             } else {
-                SDL_Log("--start-scene expects 'menu' or 'instructions'");
+                SDL_Log("--start-scene expects 'menu', 'instructions' or 'selector'");
                 return 1;
             }
         }
