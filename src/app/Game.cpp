@@ -15,7 +15,7 @@ namespace wf::app {
 
 Game::Game(GameOptions options)
     : options_(options), sdl_(), textures_(sdl_.renderer(), infra::resolveAssetRoot()), fonts_(infra::resolveAssetRoot()) {
-    const ui::SceneContext context{textures_, fonts_, scenes_};
+    const ui::SceneContext context{textures_, fonts_, gamepads_, scenes_};
     if (options_.startScene == StartScene::Instructions) {
         scenes_.requestChange(std::make_unique<ui::InstructionsScene>(context));
     } else if (options_.startScene == StartScene::Selector) {

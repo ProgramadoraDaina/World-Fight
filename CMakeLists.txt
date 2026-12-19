@@ -15,6 +15,7 @@ enable_testing()
 # Pure game rules: standard library only, no SDL (see docs/ARCHITECTURE.md).
 add_library(world_fight_core STATIC
     src/core/CharacterSelection.cpp
+    src/core/PlayerSlots.cpp
     src/core/Roster.cpp
 )
 target_include_directories(world_fight_core PUBLIC src)
@@ -22,6 +23,7 @@ target_compile_options(world_fight_core PRIVATE -Wall -Wextra -Wpedantic)
 
 add_executable(world_fight_core_tests
     tests/core/CharacterSelectionTests.cpp
+    tests/core/PlayerSlotsTests.cpp
     tests/core/main.cpp
 )
 target_link_libraries(world_fight_core_tests PRIVATE world_fight_core)

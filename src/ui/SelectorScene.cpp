@@ -6,7 +6,6 @@
 #include "ui/MenuScene.h"
 #include "ui/PlaceholderScene.h"
 
-#include <algorithm>
 #include <memory>
 #include <optional>
 #include <string>
@@ -63,25 +62,6 @@ bool contains(const SDL_FRect& r, float x, float y) {
 
 SDL_Color playerColor(core::Player player) {
     return player == core::Player::One ? kPlayer1 : kPlayer2;
-}
-
-struct SdlFreeDeleter {
-    void operator()(void* p) const noexcept { SDL_free(p); }
-};
-
-// Gamepad 1 (first connected) controls P1, gamepad 2 controls P2; others are ignored.
-std::optional<core::Player> playerForGamepad(SDL_JoystickID id) {
-    int count = 0;
-    std::unique_ptr<SDL_JoystickID[], SdlFreeDeleter> ids(SDL_GetGamepads(&count));
-    if (!ids) {
-        return std::nullopt;
-    }
-    for (int i = 0; i < std::min(count, 2); ++i) {
-        if (ids[i] == id) {
-            return i == 0 ? core::Player::One : core::Player::Two;
-        }
-    }
-    return std::nullopt;
 }
 
 void drawFrame(SDL_Renderer& renderer, const SDL_FRect& rect, SDL_Color color, float gap) {
@@ -202,15 +182,13 @@ void SelectorScene::handleMouse(const SDL_MouseButtonEvent& button) {
 }
 
 void SelectorScene::handleGamepad(const SDL_GamepadButtonEvent& button) {
-    if (button.button == SDL_GAMEPAD_BUTTON_EAST) {
-        goBack();
-        return;
-    }
-    const std::optional<core::Player> player = playerForGamepad(button.which);
+    // Pads without a player slot are ignored entirely, including the back button.
+    const std::optional<core::Player> player = context_.gamepads.playerFor(button.which);
     if (!player) {
         return;
     }
     switch (button.button) {
+        case SDL_GAMEPAD_BUTTON_EAST: goBack(); return;
         case SDL_GAMEPAD_BUTTON_DPAD_LEFT: selection_.move(*player, -1, 0); break;
         case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: selection_.move(*player, 1, 0); break;
         case SDL_GAMEPAD_BUTTON_DPAD_UP: selection_.move(*player, 0, -1); break;

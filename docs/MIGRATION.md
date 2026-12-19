@@ -70,8 +70,6 @@ Legacy bugs to NOT port (found in the initial analysis):
 
 ## Known issues in the new code
 
-- Gamepad-to-player mapping follows `SDL_GetGamepads()` order (`src/ui/SelectorScene.cpp:73-85`): if pad 1 disconnects, pad 2 starts controlling P1. Fix before combat: assign stable player slots in `GamepadManager` on `SDL_EVENT_GAMEPAD_ADDED`/`REMOVED`, keyed by joystick id.
-- Any gamepad's B button leaves the selector, including unmapped pads (`SelectorScene.cpp:205-208`).
 - `CharacterSelection` grid code for a partial last row is untested (roster is 2x2 today).
 - `tests/core/TestHarness.h:4` mentions a `CHECK_EQ` macro that does not exist.
 

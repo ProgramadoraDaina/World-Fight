@@ -1,6 +1,7 @@
 #pragma once
 
 #include "infra/FontCache.h"
+#include "infra/GamepadManager.h"
 #include "infra/TextureCache.h"
 #include "ui/SceneControl.h"
 
@@ -11,6 +12,7 @@ namespace wf::ui {
 struct SceneContext {
     infra::TextureCache& textures;
     infra::FontCache& fonts;
+    const infra::GamepadManager& gamepads;
     SceneControl& scenes;
 };
 
