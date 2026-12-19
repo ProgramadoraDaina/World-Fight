@@ -17,7 +17,7 @@ enum class Estado
     CAYENDO,
     CELEBRANDO
 };
-// Máquina de estados + animaciones/fotogramas
+// MÃ¡quina de estados + animaciones/fotogramas
 class MaquinaDeEstados
 {
 public:

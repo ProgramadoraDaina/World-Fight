@@ -1,9 +1,10 @@
 #include "ParametroSprites.h"
-
-void ParametroSprites::configurar(const std::string& nombre,
-                                   sf::Sprite& sprite,
-                                   sf::RectangleShape& hurtbox,
-                                   sf::RectangleShape& hitbox,
+using namespace sf;
+using namespace std;
+void ParametroSprites::configurar(const string& nombre,
+                                   Sprite& sprite,
+                                   RectangleShape& hurtbox,
+                                   RectangleShape& hitbox,
                                    float& ratioHurtboxX,
                                    float& ratioHurtboxY,
                                    float& ratioHitboxX,
@@ -44,22 +45,22 @@ void ParametroSprites::configurar(const std::string& nombre,
     }
 
     // Colores y contornos
-    hurtbox.setFillColor(sf::Color(255, 0, 0, 150));
-    hurtbox.setOutlineColor(sf::Color::Yellow);
+    hurtbox.setFillColor(Color(255, 0, 0, 150));
+    hurtbox.setOutlineColor(Color::Yellow);
     hurtbox.setOutlineThickness(2.f);
 
-    hitbox.setFillColor(sf::Color(0, 0, 255, 150));
-    hitbox.setOutlineColor(sf::Color::Blue);
+    hitbox.setFillColor(Color(0, 0, 255, 150));
+    hitbox.setOutlineColor(Color::Blue);
     hitbox.setOutlineThickness(2.f);
 }
 
-int ParametroSprites::direccionHorizontal(const sf::Sprite& sprite) const {
+int ParametroSprites::direccionHorizontal(const Sprite& sprite) const {
     const float sx = sprite.getScale().x;
     if (sx > 0.0f)  return -1; // izquierda
     if (sx < 0.0f)  return +1; // derecha
     return +1;
 }
-void ParametroSprites::aplicarDireccion(const std::string& nombre, sf::Sprite& sprite, bool izquierda) {
+void ParametroSprites::aplicarDireccion(const string& nombre, Sprite& sprite, bool izquierda) {
     const float escalaGlobalY = 1.1f;
     float escalaX = 1.0f;
 
@@ -76,14 +77,14 @@ void ParametroSprites::aplicarDireccion(const std::string& nombre, sf::Sprite& s
 }
 
 // ParametroSprites.cpp
-bool ParametroSprites::miraIzquierda(const sf::Sprite& sprite) const {
+bool ParametroSprites::miraIzquierda(const Sprite& sprite) const {
     return sprite.getScale().x > 0.0f;
 }
-bool ParametroSprites::miraDerecha(const sf::Sprite& sprite) const {
+bool ParametroSprites::miraDerecha(const Sprite& sprite) const {
     return sprite.getScale().x < 0.0f;
 }
 
-int ParametroSprites::signoKnockback(const sf::Sprite& sprite) const {
+int ParametroSprites::signoKnockback(const Sprite& sprite) const {
     const float sx = sprite.getScale().x;
 
     // Comportamiento viejo:

@@ -5,6 +5,7 @@
 #include <SFML/Window/Keyboard.hpp> // Incluye cabecera necesaria para el programa
 #include "Jugador.h"
 #include <iostream>
+using namespace sf;
 
 using namespace std;
 
@@ -52,7 +53,7 @@ Combate::Combate(string Jugador_uno, string Jugador_dos, RenderWindow &window)
     m_puntosP2.setFillColor(Color(120, 120, 120));
     m_puntosP2.setPosition(720, 70);
 
-    sf::VideoMode desktop = sf::VideoMode::getDesktopMode();/**obtengo la resolución actual del escritorio para dimensionar
+    VideoMode desktop = VideoMode::getDesktopMode();/**obtengo la resolución actual del escritorio para dimensionar
                                                             overlays y elementos que deben cubrir la pantalla*/
 
     blackoutRect.setSize(Vector2f(desktop.width, desktop.height));
@@ -78,9 +79,9 @@ Combate::Combate(string Jugador_uno, string Jugador_dos, RenderWindow &window)
                                   view de combate (camara)*/
 
     if (!indicadorTexP1.loadFromFile("assets/Fondo/P1.png"))
-        throw std::runtime_error("Error cargando assets/Fondo/P1.png");
+        throw runtime_error("Error cargando assets/Fondo/P1.png");
     if (!indicadorTexP2.loadFromFile("assets/Fondo/P2.png"))
-        throw std::runtime_error("Error cargando assets/Fondo/P2.png");/**cargo las texturas de los indicadores “P1” y “P2”; si
+        throw runtime_error("Error cargando assets/Fondo/P2.png");/**cargo las texturas de los indicadores “P1” y “P2”; si
                                                                    fallan, lanzo un error para que el juego no continúe sin HUD
                                                                    clave*/
     p1.setIndicadorTexture(indicadorTexP1);
@@ -125,18 +126,18 @@ void Combate::ProcessEvents(Juego &juego, Event &event)   // Habilitamos el cier
 
         juego.SetFondo(archivo);/**Le pido al Juego que cambie de escena al leaderboard al final del frame*/
     }
-    else if(event.type == sf::Event::MouseButtonPressed)/**Si el evento fue un click de mouse*/
+    else if(event.type == Event::MouseButtonPressed)/**Si el evento fue un click de mouse*/
     {
-        sf::Vector2f mousePos = window_referencia.mapPixelToCoords(
-                                    sf::Mouse::getPosition(window_referencia),/**Convierto la posición de píxeles del mouse a
+        Vector2f mousePos = window_referencia.mapPixelToCoords(
+                                    Mouse::getPosition(window_referencia),/**Convierto la posición de píxeles del mouse a
                                                                           coordenadas del mundo*/
                                     camara);/**usando la vista del combate (camara)*/
-        sf::FloatRect menuRectBounds = menuRect.getGlobalBounds();/**Crea una caja invisible (FloatRect) que representa el tamaño
+        FloatRect menuRectBounds = menuRect.getGlobalBounds();/**Crea una caja invisible (FloatRect) que representa el tamaño
                                                               y posición actual del botón menuRect en la pantalla. Esta caja
                                                               incluye su ancho, alto y coordenadas globales, para que después
                                                               pueda preguntar si el mouse está dentro de esa área*/
 
-        sf::FloatRect leaderboardRectBounds = leaderboardRect.getGlobalBounds();/**Crea una caja invisible (FloatRect) que
+        FloatRect leaderboardRectBounds = leaderboardRect.getGlobalBounds();/**Crea una caja invisible (FloatRect) que
                                                                             representa el area completa del boton rojo
                                                                             (leaderboardRect) en la pantalla, tomando en
                                                                             cuenta su posicion, tamanio y origen. Esta caja
@@ -166,16 +167,16 @@ void Combate::ProcessEvents(Juego &juego, Event &event)   // Habilitamos el cier
                                                                               escena*/
         }
     }
-    else if(event.type == sf::Event::KeyPressed)
+    else if(event.type == Event::KeyPressed)
     {
-        if(event.key.code == sf::Keyboard::Escape)/**si el evento es una tecla presionada
+        if(event.key.code == Keyboard::Escape)/**si el evento es una tecla presionada
                                               y la tecla es Escape, activo/desactivo
                                               el modo pausa*/
         {
             menu_pausa = !menu_pausa;/**invierto el estado del menú de pausa (toggle). Si estaba false pasa a true, y si estaba true
                                  pasa a false*/
         }
-        if (event.key.code == sf::Keyboard::Enter && menu_pausa)/**si el evento es una tecla presionada
+        if (event.key.code == Keyboard::Enter && menu_pausa)/**si el evento es una tecla presionada
                                               y la tecla es Enter, salgo del combate*/
         {
             window_referencia.setView(original);/**restauro la vista original para salir del modo combate y volver a la vista
@@ -388,11 +389,11 @@ void Combate::Update(Juego &juego) // Método que actualiza la lógica del comba
         bv_p2.SetVida(p2.GetVida());
     }
 
-    sf::FloatRect bv1 = p1.getSprite().getGlobalBounds();/**Obtiene los rectángulos globales (posición y tamaño en pantalla) de
+    FloatRect bv1 = p1.getSprite().getGlobalBounds();/**Obtiene los rectángulos globales (posición y tamaño en pantalla) de
                                                          los sprites de ambos jugadores y los guarda en bv1*/
-    sf::FloatRect bv2 = p2.getSprite().getGlobalBounds();
+    FloatRect bv2 = p2.getSprite().getGlobalBounds();
 
-    sf::VideoMode desktop = sf::VideoMode::getDesktopMode();/**desktop captura la resolución actual del monitor (ancho/alto)*/
+    VideoMode desktop = VideoMode::getDesktopMode();/**desktop captura la resolución actual del monitor (ancho/alto)*/
 
     float camaraX = (bv1.left + bv1.width / 2.f + bv2.left + bv2.width / 2.f) / 2.f;/**camaraX calcula la X del punto medio
                                                                                     entre los centros de los sprites de P1 y
@@ -419,7 +420,7 @@ void Combate::Update(Juego &juego) // Método que actualiza la lógica del comba
     camaraX = std::clamp(camaraX, limiteIzq, limiteDer);/**Recorta (clamp) la X deseada de la cámara para que quede siempre
                                                          dentro de [limiteIzq, limiteDer]*/
 
-    camara.setCenter(camaraX, desktop.height / 2.f);/**Posiciona el centro de la view (sf::View) en (camaraX, altura/2) y como
+    camara.setCenter(camaraX, desktop.height / 2.f);/**Posiciona el centro de la view (View) en (camaraX, altura/2) y como
                                                     esta en el update, hace que se actualice a cada frame dandole profundidad*/
 
     fondo.updateFondo(camaraX, desktop);/**Actualiza el parallax del fondo_combate: mueve las capas de los arboles y cielo en
@@ -525,7 +526,7 @@ void Combate::Draw(RenderWindow &window)   // Muestra en la nueva escena el fond
         winnerText.setPosition(camara.getCenter());/**posiciono el texto del ganador en el centro de la camara*/
 
 
-        sf::Text botonText;/**armo un sf::Text blanco, tamaño 21, con ese mensaje*/
+        Text botonText;/**armo un Text blanco, tamaño 21, con ese mensaje*/
         botonText.setFont(m_f1);
         botonText.setFillColor(Color(255, 255, 255));
         botonText.setCharacterSize(21);
@@ -536,7 +537,7 @@ void Combate::Draw(RenderWindow &window)   // Muestra en la nueva escena el fond
         leaderboardRect.setFillColor(Color(212,43,43));/**Pinta el leaderboardRect el rectangulo que usamos como boton, de color
                                                        rojo*/
         /**ajustamos el tamaño del boton*/
-        leaderboardRect.setSize(sf::Vector2f(botonText.getLocalBounds().width + 40,/**ancho del texto (botonText) + 40 píxeles
+        leaderboardRect.setSize(Vector2f(botonText.getLocalBounds().width + 40,/**ancho del texto (botonText) + 40 píxeles
                                                                                    de margen (20 a cada lado)*/
                                              leaderboardRect.getSize().y));/**deja el mismo alto que ya tenia el leaderboardRect*/
         /**centra el origen en el centro del boton*/

@@ -13,7 +13,7 @@
 using namespace sf;
 using namespace std;
 
-class BarraDeVida;  // DeclaraciÛn anticipada
+class BarraDeVida;  // Declaraci√≥n anticipada
 
 class Jugador : public Objeto
 {
@@ -33,7 +33,7 @@ private:
     // Estados del jugador
     //bool m_Saltando;
     //bool m_Agachado;
-    //bool m_isDePie; // Nuevo estado para indicar si est· parado
+    //bool m_isDePie; // Nuevo estado para indicar si est√° parado
     //bool m_golpeado = false;
     //bool m_shokeado = false;
     //bool m_caido_muerto = false;

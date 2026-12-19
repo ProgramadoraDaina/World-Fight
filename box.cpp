@@ -12,12 +12,12 @@ bool Box::checkColision(const RectangleShape& box2) const
     return box.getGlobalBounds().intersects(box2.getGlobalBounds());
 }
 
-void Box::setPosicion(const sf::Vector2f& pos)
+void Box::setPosicion(const Vector2f& pos)
 {
     box.setPosition(pos);
 }
 
-sf::Vector2f Box::getPosicion() const
+Vector2f Box::getPosicion() const
 {
     return box.getPosition();
 }

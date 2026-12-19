@@ -1,35 +1,36 @@
-#include <SFML/Graphics.hpp>           // Incluye la librería SFML para gráficos
-#include "Juego.h"                     // Incluye la definición de la clase Juego
+#include <SFML/Graphics.hpp>           // Incluye la librerÃ­a SFML para grÃ¡ficos
+#include "Juego.h"                     // Incluye la definiciÃ³n de la clase Juego
+using namespace sf;
 
 // Constructor de la clase Juego
 Juego::Juego(Fondo *s)
-    : m_window(sf::VideoMode::getDesktopMode(), "World Fight", sf::Style::Fullscreen),/**Creo la ventana en pantalla completa,
+    : m_window(VideoMode::getDesktopMode(), "World Fight", Style::Fullscreen),/**Creo la ventana en pantalla completa,
                                                                                      tomando el modo de video del escritorio*/
       m_fondo(s)/** y guardo el puntero a la escena/fondo actual(m_fondo)*/
 {
     m_window.setFramerateLimit(60);/**Fijo el tope de FPS a 60 para que el juego corra estable*/
 }
 
-void Juego::Run() { /**Este es el método principal que corre el bucle del juego*/
+void Juego::Run() { /**Este es el mÃ©todo principal que corre el bucle del juego*/
 
-    while (m_window.isOpen()) {        /**Mientras la ventana esté abierta*/
+    while (m_window.isOpen()) {        /**Mientras la ventana estÃ© abierta*/
 
         ProcessEvents();/**Primero, leo y distribuyo todos los eventos de este frame (teclado, mouse, cierre de ventana). Si
-                         el evento es cerrar, cierro; si no, se lo paso a la escena actual para que actúe*/
+                         el evento es cerrar, cierro; si no, se lo paso a la escena actual para que actÃºe*/
 
-        Update();  /**Después actualizo la lógica del juego: muevo personajes, reviso colisiones, sumo tiempo/racha,
+        Update();  /**DespuÃ©s actualizo la lÃ³gica del juego: muevo personajes, reviso colisiones, sumo tiempo/racha,
                    avanzo animaciones, todo lo que corresponde a este frame*/
 
         Draw(); /**Luego dibujo la escena actual en la ventana: fondo, jugadores, HUD, textos, todo*/
 
-        if (m_siguiente_fondo) {/**Chequeo si alguna escena pidió cambiar (por ejemplo, del Menú al Selector, del Combate
+        if (m_siguiente_fondo) {/**Chequeo si alguna escena pidiÃ³ cambiar (por ejemplo, del MenÃº al Selector, del Combate
                                 al Archivo). Ese pedido se guarda en m_siguiente_fondo*/
 
             delete m_fondo;/**Primero borro la escena actual para liberar memoria (no dejar fugas)*/
 
             m_fondo = m_siguiente_fondo;/**Ahora pongo la nueva escena como escena actual (la que se va a actualizar y dibujar
                                         a partir de este momento)*/
-            m_siguiente_fondo = nullptr;/**Limpio el puntero de la escena ‘pendiente’ porque ya se activó. Así evito
+            m_siguiente_fondo = nullptr;/**Limpio el puntero de la escena â€˜pendienteâ€™ porque ya se activÃ³. AsÃ­ evito
                                           recambiarla accidentalmente*/
         }
     }
@@ -40,30 +41,30 @@ void Juego::ProcessEvents() {
 
     while (m_window.pollEvent(e)) {    /**Mientras haya eventos pendientes en la ventana, los voy sacando uno por uno para
                                         procesarlos*/
-        if (e.type == Event::Closed)   /**Si el evento indica que el usuario cerró la ventana(por ejemplo esc)*/
+        if (e.type == Event::Closed)   /**Si el evento indica que el usuario cerrÃ³ la ventana(por ejemplo esc)*/
 
             m_window.close();          /**entonces cierro la ventana del juego ahora mismo*/
         else
-            m_fondo->ProcessEvents(*this, e);/**Delego el evento en la escena activa (m_fondo). Cada escena decide qué hacer
+            m_fondo->ProcessEvents(*this, e);/**Delego el evento en la escena activa (m_fondo). Cada escena decide quÃ© hacer
                                                con ese evento*/
     }
 }
-void Juego::Update() {/**Este método se usa para actualizar la lógica del juego en este frame*/
+void Juego::Update() {/**Este mÃ©todo se usa para actualizar la lÃ³gica del juego en este frame*/
 
-    m_fondo->Update(*this);/**Le pido a la escena actual (m_fondo) que actualice su lógica, pasándole el Juego con
+    m_fondo->Update(*this);/**Le pido a la escena actual (m_fondo) que actualice su lÃ³gica, pasÃ¡ndole el Juego con
                             *this (para que la escena pueda acceder a la ventana, cambiar de escena, manejar rachas, etc.)*/
 }
-void Juego::Draw() {/**Este método se usa para dibujar todo lo que la escena quiera mostrar en pantalla*/
+void Juego::Draw() {/**Este mÃ©todo se usa para dibujar todo lo que la escena quiera mostrar en pantalla*/
 
     m_fondo->Draw(m_window);/**Le pido a la escena actual que se dibuje usando la ventana del juego*/
 }
-void Juego::SetFondo(Fondo *siguiente_escena) {/**Este método sirve para solicitar un cambio de escena*/
+void Juego::SetFondo(Fondo *siguiente_escena) {/**Este mÃ©todo sirve para solicitar un cambio de escena*/
     delete m_fondo;
     m_fondo = siguiente_escena;   /**Guardo el puntero de la nueva escena para que el cambio real se haga al
-                                            final del frame dentro de Run() (es más seguro y evita errores mientras se
-                                             está dibujando/actualizando)*/
+                                            final del frame dentro de Run() (es mÃ¡s seguro y evita errores mientras se
+                                             estÃ¡ dibujando/actualizando)*/
 }
-void Juego::Exit() {/**Método para salir del juego*/
+void Juego::Exit() {/**MÃ©todo para salir del juego*/
 
     m_window.close();/**Cierro la ventana del juego ahora*/
 }

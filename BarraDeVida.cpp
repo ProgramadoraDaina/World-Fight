@@ -1,5 +1,6 @@
 #include "BarraDeVida.h"
 #include "Jugador.h"
+using namespace sf;
 
 // Constructor
 BarraDeVida::BarraDeVida(bool jugador1) : jugador_uno(jugador1) {
@@ -23,7 +24,7 @@ BarraDeVida::BarraDeVida(bool jugador1) : jugador_uno(jugador1) {
 
 
 	/* origen arriba a la derecha,
-	calculado segun el tamaño de la textura */
+	calculado segun el tamaÃ±o de la textura */
 
 	if (!jugador_uno) {
 		bar_origin = {128, 0};
@@ -69,7 +70,7 @@ void BarraDeVida::SetVida(float vidasPorcent) {
 	vidas_spr.setScale(newScale);
 }
 
-void BarraDeVida::setCenter(sf::View& camara)
+void BarraDeVida::setCenter(View& camara)
 {
     Vector2f bar_origin = {vidas_spr.getLocalBounds().width/2, 0};
     Vector2f bar_position = {

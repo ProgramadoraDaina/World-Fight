@@ -7,9 +7,9 @@ MaquinaDeEstados::MaquinaDeEstados() = default;
 // ====== estado actual ======
 void MaquinaDeEstados::cambiar(Estado e)
 {
-    // --- BLOQUEO: si estoy en ATACAR_* y el lock está activo, NO aceptar cambios de estado ---
+    // --- BLOQUEO: si estoy en ATACAR_* y el lock estÃ¡ activo, NO aceptar cambios de estado ---
     if (m_lockAtaque && estado_ == m_estadoBloqueado) {
-        // Acepto sólo permanecer en el mismo estado (avanza animación) o re-entrar al mismo
+        // Acepto sÃ³lo permanecer en el mismo estado (avanza animaciÃ³n) o re-entrar al mismo
         if (e != m_estadoBloqueado) {
             return; // rechazo cualquier intento de salir de ATACAR_PUNIO/PATADA
         }
@@ -93,7 +93,7 @@ void MaquinaDeEstados::iniciarShokeado(float segundos)
 
 void MaquinaDeEstados::actualizarTimers(float dt)
 {
-    // cooldown del puño
+    // cooldown del puÃ±o
     if (m_punioCooldownRestante > 0.f) {
         m_punioCooldownRestante -= dt;
         if (m_punioCooldownRestante <= 0.f) {

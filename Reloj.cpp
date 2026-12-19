@@ -3,7 +3,8 @@
 #include <SFML/System/Time.hpp>     // Para manejar tiempo con SFML
 #include <cmath>                    // Para usar std::round
 #include <iostream>                 // Para depuración en consola
-
+using namespace sf;                
+using namespace std;               
 Reloj::Reloj() {}                 // Constructor por defecto (no hace nada)
 
 // Constructor: recibe el tiempo que descontará el cronómetro en minutos
@@ -27,14 +28,14 @@ Reloj::Reloj(int timeMinutos) : minutos(timeMinutos-1) {
 int Reloj::SegundosRestantes() {
     /* Convierte los minutos a segundos y resta el tiempo transcurrido.
        minutes+1 por lo aclarado en el constructor. */
-    return (minutos+1)*60 - std::round(clock.getElapsedTime().asSeconds());
+    return (minutos+1)*60 - round(clock.getElapsedTime().asSeconds());
 }
 
 // Actualiza el texto del cronómetro cada frame
 void Reloj::Update() {
-    std::stringstream timeString; // Para formatear el tiempo como "mm:ss"
-    int elapsedTime = std::round(clock.getElapsedTime().asSeconds()); // Segundos transcurridos
-    int relojMinutos = minutos - std::round(elapsedTime/60);         // Minutos restantes
+    stringstream timeString; // Para formatear el tiempo como "mm:ss"
+    int elapsedTime = round(clock.getElapsedTime().asSeconds()); // Segundos transcurridos
+    int relojMinutos = minutos - round(elapsedTime/60);         // Minutos restantes
     int relojSegundos = 59 - elapsedTime%60;                          // Segundos restantes
 
     // Formato "mm:ss" con ceros a la izquierda
@@ -64,7 +65,7 @@ void Reloj::Start() {
     clock.restart();
 }
 
-void Reloj::setCenter(sf::View& camara)
+void Reloj::setCenter(View& camara)
 {
     relojText.setPosition(camara.getCenter().x- relojText.getLocalBounds().width/2, 50);
 }

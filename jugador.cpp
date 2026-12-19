@@ -16,7 +16,7 @@ Jugador::Jugador(bool Jugador_uno, string name)
 
     setEstado(Estado::QUIETO);/** establezco el estado inicial del jugador en "QUIETO" y muestro su primer frame*/
 
-    sf::VideoMode desktop = sf::VideoMode::getDesktopMode();/**obtengo la resolución de pantalla actual para calcular posiciones
+    VideoMode desktop = VideoMode::getDesktopMode();/**obtengo la resolución de pantalla actual para calcular posiciones
                                                             y límites*/
     float escenarioAncho = desktop.width + desktop.width / 4;/**defino el ancho lógico del dojo (un poco mayor que el ancho del
                                                              monitor)*/
@@ -75,8 +75,8 @@ Jugador::Jugador(bool Jugador_uno, string name)
                                 “flanco” y evitar repeticiones mientras se mantiene pulsada*/
 
     // Configurar hurtbox y hitbox
-    sf::RectangleShape boxHurt;/**creo rectángulos temporales para definir la hurtbox*/
-    sf::RectangleShape boxHit;/**creo rectángulos temporales para definir la hitbox*/
+    RectangleShape boxHurt;/**creo rectángulos temporales para definir la hurtbox*/
+    RectangleShape boxHit;/**creo rectángulos temporales para definir la hitbox*/
 
     configurador.configurar(m_name, m_sprite, boxHurt, boxHit,
                             hurtboxRatioX, hurtboxRatioY, hitboxRatioX, hitboxRatioY);/**según el personaje (m_name) y el sprite
@@ -146,7 +146,7 @@ void Jugador::Update(Jugador& opponent)
                 }
             }
         }
-        float escenarioAncho = sf::VideoMode::getDesktopMode().width;/**obtengo ancho del escenario*/
+        float escenarioAncho = VideoMode::getDesktopMode().width;/**obtengo ancho del escenario*/
 
         float distanciaMaxima = escenarioAncho * 0.97f;/**y una distancia máxima permitida entre los jugadores*/
 
@@ -329,12 +329,12 @@ void Jugador::Update(Jugador& opponent)
                     posición/escala del sprite para que esten perfectamente alineadas*/
     ubicarHurtbox();
 }
-sf::Vector2f Jugador::getPosicion() const
+Vector2f Jugador::getPosicion() const
 {
     return m_sprite.getPosition();/**devuelvo la posición actual del m_sprite del jugador en el mundo*/
 }
 
-void Jugador::setPosicion(const sf::Vector2f& pos)
+void Jugador::setPosicion(const Vector2f& pos)
 {
     m_sprite.setPosition(pos);/**seteo la posición del sprite del jugador a la coordenada recibida, es el setter: mueve al
                               personaje a (pos.x, pos.y)*/
@@ -346,7 +346,7 @@ void Jugador::ubicarHurtbox()
 
     box.setOrigin(box.getSize().x / 2, box.getSize().y / 2);/**centro el origen de la hurtbox*/
 
-    sf::FloatRect bounds = m_sprite.getGlobalBounds();/**obtengo los límites globales del sprite (posición, ancho, alto después
+    FloatRect bounds = m_sprite.getGlobalBounds();/**obtengo los límites globales del sprite (posición, ancho, alto después
                                                       de transformaciones)*/
 
     // Si escala X < 0, reflejamos la proporción
@@ -402,7 +402,7 @@ void Jugador::ubicarHitbox()
                                                             del alto) para que, cuando la posicione, el punto que calcule sea el
                                                             centro de la hitbox*/
 
-    sf::FloatRect bounds = m_sprite.getGlobalBounds();/**Obtengo los límites globales del sprite del jugador (posición left/top
+    FloatRect bounds = m_sprite.getGlobalBounds();/**Obtengo los límites globales del sprite del jugador (posición left/top
                                                       y tamaño width/height), ya con transformaciones (posición, escala, flip)
                                                       aplicadas*/
 
@@ -425,17 +425,17 @@ void Jugador::ubicarHitbox()
     hitbox.setBox(box);/**Ahora que box está bien ajustada (origen centrado y posición correcta), guardo esta versión actualizada
                        dentro del objeto hitbox (tu clase Box)*/
 }
-const sf::Sprite& Jugador::getIndicador() const
+const Sprite& Jugador::getIndicador() const
 {
     return indicadorSpr;/**Devuelvo el sprite del indicador (P1/P2) por referencia constante, para que quien llame pueda
                        dibujarlo o leer sus bounds sin copiarlo ni modificarlo.*/
 }
-const sf::RectangleShape& Jugador::getHurtbox() const
+const RectangleShape& Jugador::getHurtbox() const
 {
     return hurtbox.getBox();/**Devuelvo la hurtbox (caja de recibir daño) como un RectangleShape, por referencia constante,
                             para poder dibujarla (modo debug) o consultar sus bounds*/
 }
-const sf::RectangleShape& Jugador::getHitbox() const
+const RectangleShape& Jugador::getHitbox() const
 {
     return hitbox.getBox();/**Devuelvo la hitbox (caja de ataque) como RectangleShape, por referencia constante, para poder
                                usar sus bounds en detección de golpes o dibujarla en debug*/
@@ -444,7 +444,7 @@ void Jugador::setIndicadorScale(float sx, float sy)
 {
     indicadorSpr.setScale(sx, sy);/**Escalo el sprite del indicador (P1/P2) en X e Y*/
 }
-void Jugador::setIndicadorTexture(const sf::Texture& tex)
+void Jugador::setIndicadorTexture(const Texture& tex)
 {
     indicadorSpr.setTexture(tex);/**Asigno la textura del indicador*/
 }
@@ -544,7 +544,7 @@ void Jugador::Ataque_Patada(Jugador& opponent)
         }
     }
 }
-void Jugador::SetDeltaTime(sf::Time deltaTime)/**Actualiza el tiempo delta medido para usar en cálculos (animación, físicas u
+void Jugador::SetDeltaTime(Time deltaTime)/**Actualiza el tiempo delta medido para usar en cálculos (animación, físicas u
                                               otros)*/
 {
     m_deltaTime = deltaTime;
@@ -564,7 +564,7 @@ void Jugador::ValidateScreenLimits() /**Evita que el jugador se salga de los lí
 {
     auto pos = m_sprite.getPosition();/**Obtiene la posición actual del sprite (X, Y) en la pantalla*/
 
-    sf::VideoMode desktop = sf::VideoMode::getDesktopMode();/**Obtiene la resolución actual del escritorio para calcular el ancho
+    VideoMode desktop = VideoMode::getDesktopMode();/**Obtiene la resolución actual del escritorio para calcular el ancho
                                                             del escenario*/
 
     float escenarioAncho = desktop.width + desktop.width / 4;/**Define el ancho lógico del dojo (un 25% más ancho que la
@@ -588,7 +588,7 @@ bool Jugador::getCaidoMuerto()
 }
 void Jugador::restart()
 {
-    sf::VideoMode desktop = sf::VideoMode::getDesktopMode();/**Obtiene la resolución actual del escritorio para calcular el
+    VideoMode desktop = VideoMode::getDesktopMode();/**Obtiene la resolución actual del escritorio para calcular el
                                                             ancho del escenario*/
 
     float escenarioAncho = desktop.width + desktop.width / 4;/**Define el ancho lógico del dojo (un 25% más ancho que la pantalla)*/
@@ -683,7 +683,7 @@ void Jugador::Morir()
         obj.setIsDePie(false);/**vuelve false los demas estados*/
         obj.setAgachado(false);
         obj.setSaltando(false);
-        sf::Vector2f scale = m_sprite.getScale();/** Lee la escala actual del sprite para saber hacia qué lado está orientado
+        Vector2f scale = m_sprite.getScale();/** Lee la escala actual del sprite para saber hacia qué lado está orientado
                                                  (flip horizontal)*/
 
         if (scale.x > 0)/**Si el sprite mira a la izquierda (scale.x positivo)*/
@@ -709,7 +709,7 @@ void Jugador::Caer()
         obj.setAgachado(false);
         obj.setSaltando(false);
 
-        sf::Vector2f scale = m_sprite.getScale();/**Lee la escala del sprite para conocer la orientación horizontal (flip X)*/
+        Vector2f scale = m_sprite.getScale();/**Lee la escala del sprite para conocer la orientación horizontal (flip X)*/
 
         if (scale.x > 0)/**si el sprite mira a la izquierda*/
         {
@@ -760,18 +760,18 @@ const string& Jugador::GetNombre() const
     return m_name;/**Devuelve (por referencia constante) el nombre del personaje/jugador*/
 }
 
-void Jugador::agregarAnimacion(const Estado estado, const std::vector<std::string>& rutas)
+void Jugador::agregarAnimacion(const Estado estado, const vector<string>& rutas)
 {
     // 1) Cargar frames
-    std::vector<sf::Texture> frames;
+    vector<Texture> frames;
     frames.reserve(rutas.size()); // evita realocaciones
 
     for (const auto& ruta : rutas)
     {
-        sf::Texture tex;
+        Texture tex;
         if (!tex.loadFromFile(ruta))
         {
-            throw std::runtime_error("Error cargando textura: " + ruta);
+            throw runtime_error("Error cargando textura: " + ruta);
         }
         tex.setSmooth(true);                  // se ve mejor al escalar/voltear
         frames.push_back(std::move(tex));     // mover, no copiar

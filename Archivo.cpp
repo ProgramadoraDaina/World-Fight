@@ -1,19 +1,19 @@
 #include <fstream>        // Para manejo de archivos (lectura/escritura)
-#include <vector>         // Para usar contenedores dinámicos (vector)
-#include "Archivo.h"      // Incluye la definición de la clase Archivo
-#include "Combate.h"      // Incluye la clase Combate (para lógica relacionada)
-#include "menu.h"         // Incluye la clase Menu (para volver al menú)
+#include <vector>         // Para usar contenedores dinï¿½micos (vector)
+#include "Archivo.h"      // Incluye la definiciï¿½n de la clase Archivo
+#include "Combate.h"      // Incluye la clase Combate (para lï¿½gica relacionada)
+#include "menu.h"         // Incluye la clase Menu (para volver al menï¿½)
 #include <cstring>        // Para funciones de manejo de cadenas (strcpy)
 #include <algorithm>      // Para funciones como sort y reverse
-#include <sstream>        // Para crear cadenas dinámicas (stringstream)
-#include <iostream>       // Para salida en consola (depuración)
+#include <sstream>        // Para crear cadenas dinï¿½micas (stringstream)
+#include <iostream>       // Para salida en consola (depuraciï¿½n)
 #include "JugadorData.h"
 using namespace sf;       // Permite usar clases de SFML sin prefijo sf::
-using namespace std;      // Permite usar clases estándar sin prefijo std::
+using namespace std;      // Permite usar clases estï¿½ndar sin prefijo std::
 
 /* Constructor de Archivo: inicializa la pantalla del leaderboard */
 
-Archivo::Archivo(std::string fnombre, int GanadorPuntos, bool puedeGuardar)
+Archivo::Archivo(string fnombre, int GanadorPuntos, bool puedeGuardar)
     : m_filename(fnombre), m_GanadorPuntos(GanadorPuntos), puedeGuardar(puedeGuardar)
 {
 
@@ -27,16 +27,16 @@ Archivo::Archivo(std::string fnombre, int GanadorPuntos, bool puedeGuardar)
     m_tex_logo.loadFromFile("assets/world fight titulo del juego.png");
     m_spr_logo.setTexture(m_tex_logo);
 
-    // Resolución actual
-    sf::VideoMode desktop = sf::VideoMode::getDesktopMode();
+    // Resoluciï¿½n actual
+    VideoMode desktop = VideoMode::getDesktopMode();
     float screenWidth  = static_cast<float>(desktop.width);
     float screenHeight = static_cast<float>(desktop.height);
 
     // Escala del fondo
-    sf::Vector2u bgSize = m_tex_fondodegradado.getSize();
+    Vector2u bgSize = m_tex_fondodegradado.getSize();
     float scaleX = screenWidth / bgSize.x;
     float scaleY = screenHeight / bgSize.y;
-    float finalScale = std::max(scaleX, scaleY);
+    float finalScale = max(scaleX, scaleY);
     m_spr_fondodegradado.setScale(finalScale, finalScale);
 
     // Base para uiScale (ancho del fondo)
@@ -47,38 +47,38 @@ Archivo::Archivo(std::string fnombre, int GanadorPuntos, bool puedeGuardar)
     m_spr_logo.setScale(0.1859f * uiScale, 0.1859f * uiScale);
     m_spr_logo.setPosition(20.f * uiScale, 10.f * uiScale);
 
-    // Botón "Volver"
-    boton1.setFillColor(sf::Color(212, 43, 43));
-    boton1.setSize(sf::Vector2f(230.f * uiScale, 30.f * uiScale));
+    // Botï¿½n "Volver"
+    boton1.setFillColor(Color(212, 43, 43));
+    boton1.setSize(Vector2f(230.f * uiScale, 30.f * uiScale));
     boton1.setPosition(30.f * uiScale, screenHeight - (80.f * uiScale));
 
-    // Texto dentro del botón
+    // Texto dentro del botï¿½n
     m_t6.setFont(m_f1);
     m_t6.setString("Volver al menu");
     m_t6.setCharacterSize(static_cast<unsigned>(14 * uiScale));
-    m_t6.setFillColor(sf::Color::White);
+    m_t6.setFillColor(Color::White);
     m_t6.setPosition(
         boton1.getPosition().x + (boton1.getSize().x - m_t6.getLocalBounds().width) * 0.5f,
         boton1.getPosition().y + (boton1.getSize().y - m_t6.getLocalBounds().height) * 0.5f
     );
 
-    // Títulos principales
+    // Tï¿½tulos principales
     m_t1.setFont(m_f1);
     m_t1.setString("Tabla de");
     m_t1.setCharacterSize(static_cast<unsigned>(18 * uiScale));
-    m_t1.setFillColor(sf::Color::White);
+    m_t1.setFillColor(Color::White);
     m_t1.setPosition(screenWidth * 0.55f, 20.f * uiScale);
 
     m_t7.setFont(m_f1);
     m_t7.setString("Clasificacion");
     m_t7.setCharacterSize(static_cast<unsigned>(18 * uiScale));
-    m_t7.setFillColor(sf::Color::White);
+    m_t7.setFillColor(Color::White);
     m_t7.setPosition(screenWidth * 0.48f, 55.f * uiScale);
 
-    // Texto dinámico (nombre ganador)
+    // Texto dinï¿½mico (nombre ganador)
     m_t2.setFont(m_f1);
     m_t2.setCharacterSize(static_cast<unsigned>(22 * uiScale));
-    m_t2.setFillColor(sf::Color::White);
+    m_t2.setFillColor(Color::White);
     m_t2.setPosition(40.f * uiScale, 192.f * uiScale);
 
     if (puedeGuardar)
@@ -86,19 +86,19 @@ Archivo::Archivo(std::string fnombre, int GanadorPuntos, bool puedeGuardar)
         m_t3.setFont(m_f1);
         m_t3.setString("Escribe el nombre del ganador");
         m_t3.setCharacterSize(static_cast<unsigned>(8 * uiScale));
-        m_t3.setFillColor(sf::Color::White);
+        m_t3.setFillColor(Color::White);
         m_t3.setPosition(30.f * uiScale, 170.f * uiScale);
 
         m_t4.setFont(m_f1);
         m_t4.setString("Presiona ENTER para guardar");
         m_t4.setCharacterSize(static_cast<unsigned>(8 * uiScale));
-        m_t4.setFillColor(sf::Color(255, 255, 255, 0));
+        m_t4.setFillColor(Color(255, 255, 255, 0));
         m_t4.setPosition(30.f * uiScale, 220.f * uiScale);
 
         m_t5.setFont(m_f1);
-        m_t5.setString(std::to_string(GanadorPuntos) + " puntos");
+        m_t5.setString(to_string(GanadorPuntos) + " puntos");
         m_t5.setCharacterSize(static_cast<unsigned>(5 * uiScale));
-        m_t5.setFillColor(sf::Color::White);
+        m_t5.setFillColor(Color::White);
         m_t5.setPosition(50.f * uiScale, 485.f * uiScale);
     }
 
@@ -106,25 +106,25 @@ Archivo::Archivo(std::string fnombre, int GanadorPuntos, bool puedeGuardar)
     m_nombre.setFont(m_f1);
     m_nombre.setString("NOMBRE");
     m_nombre.setCharacterSize(static_cast<unsigned>(10 * uiScale));
-    m_nombre.setFillColor(sf::Color::White);
+    m_nombre.setFillColor(Color::White);
     m_nombre.setPosition(screenWidth * 0.45f, 80.f * uiScale);
 
     m_puntos.setFont(m_f1);
     m_puntos.setString("PUNTOS");
     m_puntos.setCharacterSize(static_cast<unsigned>(10 * uiScale));
-    m_puntos.setFillColor(sf::Color::White);
+    m_puntos.setFillColor(Color::White);
     m_puntos.setPosition(screenWidth * 0.61f, 80.f * uiScale);
 
     m_totalVictorias.setFont(m_f1);
     m_totalVictorias.setString("VICTORIAS");
     m_totalVictorias.setCharacterSize(static_cast<unsigned>(10 * uiScale));
-    m_totalVictorias.setFillColor(sf::Color::White);
+    m_totalVictorias.setFillColor(Color::White);
     m_totalVictorias.setPosition(screenWidth * 0.75f, 80.f * uiScale);
 
     // Historial de rachas
     m_rachaLista.setFont(m_f1);
     m_rachaLista.setCharacterSize(static_cast<unsigned>(8 * uiScale));
-    m_rachaLista.setFillColor(sf::Color::White);
+    m_rachaLista.setFillColor(Color::White);
     m_rachaLista.setPosition(screenWidth * 0.45f, screenHeight * 0.55f);
 
     // Cargar datos previos
@@ -138,21 +138,21 @@ Archivo::~Archivo()
     SaveDataToFile(m_filename); /**Cuando el objeto se destruye, guarda el ranking en el archivo.*/
 }
 
-void Archivo::ProcessEvents(Juego &juego, sf::Event &event)
+void Archivo::ProcessEvents(Juego &juego, Event &event)
 {
-    if ((event.type == sf::Event::TextEntered) && puedeGuardar) /**Basicamente dice: “Si el tipo de evento que
-                                                                ocurrio es que el usuario escribió algo en el teclado
-                                                                y además esta permitido guardar el nombre (puedeGuardar
+    if ((event.type == Event::TextEntered) && puedeGuardar) /**Basicamente dice: ï¿½Si el tipo de evento que
+                                                                ocurrio es que el usuario escribiï¿½ algo en el teclado
+                                                                y ademï¿½s esta permitido guardar el nombre (puedeGuardar
                                                                 es verdadero), entonces entra a este bloque y procesa
-                                                                la entrada de texto.”*/
+                                                                la entrada de texto.ï¿½*/
     {
-        if (event.text.unicode < 128 && event.text.unicode != 27) /**Si el código del caracter que se escribio es menor a 128
-                                                                  (es decir, es un carácter ASCII válido) y no es la tecla ESC
-                                                                   (cuyo código es 27), entonces lo aceptamos como valido*/
+        if (event.text.unicode < 128 && event.text.unicode != 27) /**Si el cï¿½digo del caracter que se escribio es menor a 128
+                                                                  (es decir, es un carï¿½cter ASCII vï¿½lido) y no es la tecla ESC
+                                                                   (cuyo cï¿½digo es 27), entonces lo aceptamos como valido*/
         {
             if (event.text.unicode == 8 && !currentInput.empty()) /**Si el usuario presiono la tecla de borrar texto (codigo 8)
                                                                    y el texto actual no esta vacio, entonces borra el ultimo
-                                                                   caracter del texto que se está escribiendo*/
+                                                                   caracter del texto que se estï¿½ escribiendo*/
             {
                 currentInput.pop_back(); /**la funcion de pop_back es  Eliminar el ultimo elemento de la cadena o vector*/
             }
@@ -167,7 +167,7 @@ void Archivo::ProcessEvents(Juego &juego, sf::Event &event)
             m_t2.setString(currentInput); // Actualiza texto en pantalla
             string input = currentInput;
 
-            // Si se presiona ENTER y hay texto y aún no guardaste el puntaje
+            // Si se presiona ENTER y hay texto y aï¿½n no guardaste el puntaje
             if (event.text.unicode == 13 && !currentInput.empty() && !m_PuntajeSaved)
             {
 
@@ -231,13 +231,13 @@ void Archivo::ProcessEvents(Juego &juego, sf::Event &event)
 
         // Mostrar texto "Press ENTER" si hay algo escrito
         if (!currentInput.empty())
-            m_t4.setFillColor(sf::Color(255, 255, 255, 100));
+            m_t4.setFillColor(Color(255, 255, 255, 100));
         else
-            m_t4.setFillColor(sf::Color(255, 255, 255, 0));
+            m_t4.setFillColor(Color(255, 255, 255, 0));
     }
-    else if (event.type == sf::Event::MouseButtonPressed)
+    else if (event.type == Event::MouseButtonPressed)
     {
-        sf::Vector2f mousePos(sf::Mouse::getPosition(juego.GetWindow()));
+        Vector2f mousePos(Mouse::getPosition(juego.GetWindow()));
 
         if (boton1.getGlobalBounds().contains(mousePos))
         {
@@ -245,9 +245,9 @@ void Archivo::ProcessEvents(Juego &juego, sf::Event &event)
             juego.SetFondo(new Menu());
         }
     }
-    else if (event.type == sf::Event::KeyPressed)
+    else if (event.type == Event::KeyPressed)
     {
-        if (event.key.code == sf::Keyboard::Escape)
+        if (event.key.code == Keyboard::Escape)
         {
             SaveDataToFile(m_filename);
             juego.SetFondo(new Menu());
@@ -283,14 +283,14 @@ void Archivo::Update(Juego &juego)
 
         FILE* archivo = fopen("rachas.dat", "rb"); /**Abrimos el archivo llamado rachas.dat en modo lectura binaria*/
 
-        if (archivo)   /**Si archivo no es NULL, significa que el archivo se abrió bien*/
+        if (archivo)   /**Si archivo no es NULL, significa que el archivo se abriï¿½ bien*/
         {
 
             fseek(archivo, 0, SEEK_END); /**mueve el puntero al final del archivo.*/
-            long tam = ftell(archivo); /**nos dice en qué posición está el puntero, eso equivale al tamaño total en bytes*/
+            long tam = ftell(archivo); /**nos dice en quï¿½ posiciï¿½n estï¿½ el puntero, eso equivale al tamaï¿½o total en bytes*/
             fseek(archivo, 0, SEEK_SET); /**vuelve el puntero al inicio para poder leer desde el principio*/
 
-            if (tam > 0)  /**entra si el archivo no esta vacio, osea contenido con tamaño mayor a 0*/
+            if (tam > 0)  /**entra si el archivo no esta vacio, osea contenido con tamaï¿½o mayor a 0*/
             {
 
                 string contenido = "Historial de rachas:\n"; /**encabezado para mostrar el historial*/
@@ -302,20 +302,21 @@ void Archivo::Update(Juego &juego)
                 size_t leidos = fread(&buffer[0], 1, static_cast<size_t>(tam), archivo);/**creamos una variable size_t donde se guardara
                                                                                el resultado de fread(osea la cantidad de bytes
                                                                                 leidos)osea lee hasta tam bytes del archivo
-                                                                                archivo, guárdalos en buffer (empezando en el
-                                                                                primer caracter[0]), y dime cuántos bytes se
+                                                                                archivo, guï¿½rdalos en buffer (empezando en el
+                                                                                primer caracter[0]), y dime cuï¿½ntos bytes se
                                                                                 leyeron realmente*/
-                buffer.resize(leidos); /** reduce o ajusta el tamaño del string buffer para que tenga exactamente la cantidad
+                buffer.resize(leidos); /** reduce o ajusta el tamaï¿½o del string buffer para que tenga exactamente la cantidad
                                de bytes que se leyeron del archivo */
                 fclose(archivo);/**Cierra el archivo*/
 
                 contenido += buffer;  /**El operador += en strings concatena/une el texto de la derecha al de la izquierda.*/
-                m_rachaLista.setString(contenido); /**Toma el texto que está en contenido y muéstralo en el objeto gráfico m_rachaLista*/
+                m_rachaLista.setString(contenido); /**Toma el texto que estï¿½ en contenido y muï¿½stralo en el objeto grï¿½fico m_rachaLista*/
             }
             else
             {
                 fclose(archivo); /**cierra el archivo*/
-                m_rachaLista.setString("Historial de rachas:\n(archivo vacío)");/**si el archivo esta vacio escribe que esta vacio*/
+                const string vacio = "Historial de rachas:\n(archivo vacÃ­o)";
+                m_rachaLista.setString(String::fromUtf8(vacio.begin(), vacio.end()));/**si el archivo esta vacio escribe que esta vacio*/
             }
         }
         else
@@ -354,7 +355,7 @@ void Archivo::SaveDataToFile(const string& filename)
     ofstream file(filename); /**Creamos un objeto file de tipo ofstream (flujo de salida a archivo) y lo abrimos con el
                              nombre que nos pasaron por lo tanto, ofstream abre el archivo en modo texto y lo sobrescribe
                              si ya existe*/
-    if (!file.is_open()) /**Verificamos si el archivo se abrió correctamente*/
+    if (!file.is_open()) /**Verificamos si el archivo se abriï¿½ correctamente*/
     {
         cerr << "Error al abrir " << filename <<endl;/**mensaje de error*/
         return;
@@ -369,24 +370,24 @@ void Archivo::SaveDataToFile(const string& filename)
     }
 }
 
-void Archivo::LoadDataFromFile(const string& filename) /** método que carga datos desde un archivo*/
+void Archivo::LoadDataFromFile(const string& filename) /** mï¿½todo que carga datos desde un archivo*/
 {
     ifstream file(filename); /**Abrimos el archivo en modo lectura usando ifstream*/
-    if (!file) return; /**Si el archivo no se pudo abrir, salimos de la función sin hacer nada*/
+    if (!file) return; /**Si el archivo no se pudo abrir, salimos de la funciï¿½n sin hacer nada*/
 
     string nombre;/**Creamos variables para guardar temporalmente el nombre del jugador, sus puntos y sus victorias*/
     int puntos, victorias;
 
-    while (file.good()) /**Mientras el archivo esté en buen estado (no error ni fin de archivo), seguimos leyendo datos*/
+    while (file.good()) /**Mientras el archivo estï¿½ en buen estado (no error ni fin de archivo), seguimos leyendo datos*/
     {
         if (!getline(file, nombre, ';')) break; /**Leemos desde el archivo hasta encontrar un ";" y guardamos eso en nombre
                                                   Si falla, salimos del bucle*/
-        string temp; /**Creamos una variable temporal para leer los números como texto*/
+        string temp; /**Creamos una variable temporal para leer los nï¿½meros como texto*/
 
-        if (!getline(file, temp, ';')) break; /**Leemos el puntaje como texto hasta ; y lo convertimos a número con stoi*/
+        if (!getline(file, temp, ';')) break; /**Leemos el puntaje como texto hasta ; y lo convertimos a nï¿½mero con stoi*/
         puntos = stoi(temp);
 
-        if (!getline(file, temp)) break; // hasta fin de línea
+        if (!getline(file, temp)) break; // hasta fin de lï¿½nea
         victorias = stoi(temp);
 
         JugadorData jd; /** Crea un objeto JugadorData*/
@@ -395,7 +396,7 @@ void Archivo::LoadDataFromFile(const string& filename) /** método que carga dato
         // En vez de bucle, asignamos directamente:
         for (int i = 0; i < victorias; ++i) jd.IncrementarVictorias(); /** Incrementa victorias*/
 
-        m_leaders.push_back(jd); /**Esta línea mete el jugador que acabamos de leer del archivo dentro del vector m_leaders
+        m_leaders.push_back(jd); /**Esta lï¿½nea mete el jugador que acabamos de leer del archivo dentro del vector m_leaders
                                  que maneja el ranking. Sin esto, el jugador no apareceria en la tabla*/
     }
 }
@@ -404,11 +405,11 @@ void Archivo::GuardarRacha(const string& nombre, int racha, int id)
 {
     ofstream file("rachas.dat", ios::app);/**Abro (o creo si no existe) un archivo llamado rachas.dat en modo agregar (append),
                                            para escribir al final sin borrar lo anterior.*/
-    if (file.is_open()) /**Si el archivo se abrió correctamente, entro a escribir.*/
+    if (file.is_open()) /**Si el archivo se abriï¿½ correctamente, entro a escribir.*/
     {
-        file <<id<<" - "<< nombre << ": " << racha << " victorias seguidas\n"; /**Escribo una línea con el formato
+        file <<id<<" - "<< nombre << ": " << racha << " victorias seguidas\n"; /**Escribo una lï¿½nea con el formato
                                                                             id(1 o 2) - nombre: racha victorias seguidas y un
-                                                                            salto de línea al final*/
+                                                                            salto de lï¿½nea al final*/
         file.close();/**Cierro el archivo para que se guarde bien lo escrito y liberar el recurso*/
     }
     else
@@ -421,25 +422,25 @@ void Archivo::GuardarRacha(const string& nombre, int racha, int id)
 void Archivo::CargarRachasDesdeArchivo()
 {
     ifstream file("rachas.dat");/**Creo un objeto llamado file que intenta abrir rachas.dat para leer.*/
-    if (!file.is_open()) /**Pregunto: ¿el archivo se abrió bien? Si no, muestro un error y me voy del método*/
+    if (!file.is_open()) /**Pregunto: ï¿½el archivo se abriï¿½ bien? Si no, muestro un error y me voy del mï¿½todo*/
     {
-        cerr << "No se pudo abrir rachas.dat para leer las rachas." << std::endl;
+        cerr << "No se pudo abrir rachas.dat para leer las rachas." << endl;
         return;
     }
-    stringstream ss;/**Creo un objeto llamado ss que sirve como acumulador de texto dinámico*/
-    ss << "Historial de rachas:"<<endl;/**Escribo el título ‘Historial de rachas:’ dentro del acumulador ss, seguido de
-                                       un salto de línea*/
-    string linea;/**Declaro una variable de texto llamada linea para guardar, temporalmente, cada línea que leo del archivo*/
+    stringstream ss;/**Creo un objeto llamado ss que sirve como acumulador de texto dinï¿½mico*/
+    ss << "Historial de rachas:"<<endl;/**Escribo el tï¿½tulo ï¿½Historial de rachas:ï¿½ dentro del acumulador ss, seguido de
+                                       un salto de lï¿½nea*/
+    string linea;/**Declaro una variable de texto llamada linea para guardar, temporalmente, cada lï¿½nea que leo del archivo*/
 
-    while (getline(file, linea))/**Mientras pueda leer una línea desde el archivo (usando getline con file),
+    while (getline(file, linea))/**Mientras pueda leer una lï¿½nea desde el archivo (usando getline con file),
                                 la agrego al acumulador de texto ss*/
     {
-        ss << linea <<endl;/**Agregá la línea que acabo de leer al acumulador ss y después meté un salto de línea
+        ss << linea <<endl;/**Agregï¿½ la lï¿½nea que acabo de leer al acumulador ss y despuï¿½s metï¿½ un salto de lï¿½nea
                             para que quede ordenado*/
     }
     file.close();/**Cierra el archivo*/
-    m_rachaLista.setString(ss.str());/**Convertí todo lo acumulado en ss (con ss.str()) a un solo texto y mostralo en la
-                                     interfaz, usando el objeto gráfico m_rachaLista*/
+    m_rachaLista.setString(ss.str());/**Convertï¿½ todo lo acumulado en ss (con ss.str()) a un solo texto y mostralo en la
+                                     interfaz, usando el objeto grï¿½fico m_rachaLista*/
 }
 void Archivo::SetJugadores(const string& j1, const string& j2)
 {

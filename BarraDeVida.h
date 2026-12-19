@@ -3,7 +3,7 @@
 //#include <SFML/Audio/Sound.hpp>
 //#include <SFML/Audio/SoundBuffer.hpp>
 
-//class Jugador;  // declaración anticipada
+//class Jugador;  // declaraciÃ³n anticipada
 
 class BarraDeVida {
 public:

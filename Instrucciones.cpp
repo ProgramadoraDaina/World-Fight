@@ -23,12 +23,12 @@ Instrucciones::Instrucciones()
     m_spr_logo.setTexture(m_tex_logo);
 
     // Obtener resolución y calcular escala dinámica
-    sf::VideoMode desktop = sf::VideoMode::getDesktopMode();
+    VideoMode desktop = VideoMode::getDesktopMode();
     float screenAncho  = static_cast<float>(desktop.width);
     float screenAlto = static_cast<float>(desktop.height);
 
     // Base tomada del ancho del fondo (sin hardcode)
-    sf::Vector2u bgSize = m_tex_fondo.getSize();
+    Vector2u bgSize = m_tex_fondo.getSize();
     float baseAncho = static_cast<float>(bgSize.x);
 
     float uiScale = screenAncho / baseAncho;
@@ -36,7 +36,7 @@ Instrucciones::Instrucciones()
     // Escalar fondo para cubrir pantalla
     float scaleX = screenAncho / bgSize.x;
     float scaleY = screenAlto / bgSize.y;
-    float finalScale = std::max(scaleX, scaleY);
+    float finalScale = max(scaleX, scaleY);
     m_spr_fondo.setScale(finalScale, finalScale);
 
     // Escalar logo
@@ -125,9 +125,9 @@ Instrucciones::~Instrucciones()
 void Instrucciones::ProcessEvents(Juego &juego, Event &event)
 {
     // Click del mouse
-    if (event.type == sf::Event::MouseButtonPressed)
+    if (event.type == Event::MouseButtonPressed)
     {
-        sf::Vector2f mousePos(sf::Mouse::getPosition(juego.GetWindow()));
+        Vector2f mousePos(Mouse::getPosition(juego.GetWindow()));
 
         if (boton1.getGlobalBounds().contains(mousePos))
         {
@@ -135,9 +135,9 @@ void Instrucciones::ProcessEvents(Juego &juego, Event &event)
         }
     }
     // Tecla presionada
-    else if (event.type == sf::Event::KeyPressed)
+    else if (event.type == Event::KeyPressed)
     {
-        if (event.key.code == sf::Keyboard::Escape)
+        if (event.key.code == Keyboard::Escape)
         {
             juego.SetFondo(new Menu());
         }

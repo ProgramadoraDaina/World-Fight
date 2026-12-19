@@ -2,6 +2,7 @@
 #include<iostream>
 #include <SFML/graphics.hpp>
 #include <string>
+using namespace sf;
 
 using namespace std;
 
@@ -11,13 +12,13 @@ void Fondo_combate::setCapa2() {}
 void Fondo_combate::setCapa3() {}
 void Fondo_combate::setCapaAdelante() {}
 
-void Fondo_combate::setFondoCombate(sf::View& camara)
+void Fondo_combate::setFondoCombate(View& camara)
 {
-    int prob = rand() % 100;/**Gener· un n˙mero entero pseudoaleatorio entre 0 y 99 y guardalo en prob*/
+    int prob = rand() % 100;/**Gener√° un n√∫mero entero pseudoaleatorio entre 0 y 99 y guardalo en prob*/
 
-    tipo = 0;/**Inicializ· la variable tipo con el valor 0 (estado neutro por defecto), antes de decidir si va a ser 1 o 2*/
+    tipo = 0;/**Inicializ√° la variable tipo con el valor 0 (estado neutro por defecto), antes de decidir si va a ser 1 o 2*/
 
-    if (prob < 50)/**Elijo el tipo de escenario: si el n˙mero aleatorio es menor que 50, uso tipo 1; si no, uso tipo 2.
+    if (prob < 50)/**Elijo el tipo de escenario: si el n√∫mero aleatorio es menor que 50, uso tipo 1; si no, uso tipo 2.
                   (50/50 de probabilidad)*/
     {
         tipo = 1;/**le otorga el valor 1*/
@@ -26,49 +27,49 @@ void Fondo_combate::setFondoCombate(sf::View& camara)
     {
         tipo = 2;
     }
-    sf::VideoMode desktop = sf::VideoMode::getDesktopMode();/**Leo la resoluciÛn actual del escritorio (ancho/alto) para escalar
-                                                            y posicionar correctamente texturas y c·mara*/
+    VideoMode desktop = VideoMode::getDesktopMode();/**Leo la resoluci√≥n actual del escritorio (ancho/alto) para escalar
+                                                            y posicionar correctamente texturas y c√°mara*/
 
-    escenarioAncho = desktop.width + desktop.width / 4;/**Calcul· el ancho lÛgico del escenario (dojo) como el ancho de la
-                                                       pantalla m·s un 25% adicional*/
+    escenarioAncho = desktop.width + desktop.width / 4;/**Calcul√° el ancho l√≥gico del escenario (dojo) como el ancho de la
+                                                       pantalla m√°s un 25% adicional*/
 
-    camara.setSize(desktop.width, desktop.height);/**Ajust· el tamaÒo de la vista (sf::View) para que cubra exactamente el ancho
+    camara.setSize(desktop.width, desktop.height);/**Ajust√° el tama√±o de la vista (View) para que cubra exactamente el ancho
                                                   y el alto de la pantalla actual*/
     /// Capas de fondo para parallax
     // Capa 0, la mas lejana
-    if (tipo == 1)/**Si la variante de escenario que elegÌ al azar es la 1*/
+    if (tipo == 1)/**Si la variante de escenario que eleg√≠ al azar es la 1*/
     {
-        if (!tex[0].loadFromFile("sprites/dojo/cielo.png"))/**entonces voy a configurar la capa 0 (la m·s lejana) con la textura
+        if (!tex[0].loadFromFile("sprites/dojo/cielo.png"))/**entonces voy a configurar la capa 0 (la m√°s lejana) con la textura
                                                            del cielo*/
         {
-            std::cerr << "Error al cargar cielo.png" << std::endl;
+            cerr << "Error al cargar cielo.png" << endl;
         }
     }
-    else if (tipo == 2)/**Si la variante de escenario que elegÌ al azar es la 2*/
+    else if (tipo == 2)/**Si la variante de escenario que eleg√≠ al azar es la 2*/
     {
-        if (!tex[0].loadFromFile("sprites/dojo/1.png"))/**entonces voy a configurar la capa 0 (la m·s lejana) con la textura
+        if (!tex[0].loadFromFile("sprites/dojo/1.png"))/**entonces voy a configurar la capa 0 (la m√°s lejana) con la textura
                                                        de bosques de bambu*/
         {
-            std::cerr << "Error al cargar 1.png" << std::endl;
+            cerr << "Error al cargar 1.png" << endl;
         }
     }
     capasAtras[0].setTexture(tex[0]);/**este sprite (capasAtras[0]) va a usar esta imagen (tex[0]) como su textura para
                                       dibujarse en pantalla*/
     scaleXY = {capasAtras[0].getGlobalBounds().width, capasAtras[0].getGlobalBounds().height};/**guarda en scale XY la medida x
                                                                                              e y de el cielo o bosques de bambu*/
-    scaleXY = {(desktop.width/scaleXY.x)*1.25f, desktop.height/scaleXY.y};/**calcula cu·nto debe escalarse el sprite en ancho y
-                                                                          alto para ajustarse al tamaÒo de la pantalla,
-                                                                          aumentando el ancho un 25% extra para que se vea m·s
-                                                                          panor·mico*/
-    capasAtras[0].setScale(scaleXY);/**aplica al sprite la escala calculada en scaleXY, para que cambie su tamaÒo seg˙n los
+    scaleXY = {(desktop.width/scaleXY.x)*1.25f, desktop.height/scaleXY.y};/**calcula cu√°nto debe escalarse el sprite en ancho y
+                                                                          alto para ajustarse al tama√±o de la pantalla,
+                                                                          aumentando el ancho un 25% extra para que se vea m√°s
+                                                                          panor√°mico*/
+    capasAtras[0].setScale(scaleXY);/**aplica al sprite la escala calculada en scaleXY, para que cambie su tama√±o seg√∫n los
                                     factores que acabamos de obtener*/
     capasAtras[0].setPosition(
     (desktop.width - capasAtras[0].getGlobalBounds().width) / 2.0f,/**Resto el ancho del sprite al ancho de la pantalla para
-                                                                   saber cu·nto espacio sobra, y lo divido por dos para poner la
+                                                                   saber cu√°nto espacio sobra, y lo divido por dos para poner la
                                                                    misma cantidad de espacio a la izquierda y a la derecha,
                                                                    logrando que el sprite quede centrado*/
     (desktop.height - capasAtras[0].getGlobalBounds().height) / 2.0f);/**Resto la altura del sprite a la altura de la pantalla
-                                                                     para saber cu·nto espacio sobra, y divido ese espacio por
+                                                                     para saber cu√°nto espacio sobra, y divido ese espacio por
                                                                      dos para repartirlo arriba y abajo, logrando que el sprite
                                                                      quede centrado verticalmente*/
 
@@ -77,24 +78,24 @@ void Fondo_combate::setFondoCombate(sf::View& camara)
     {
         if (!tex[1].loadFromFile("sprites/dojo/arboles.png"))/**entonces voy a configurar la capa 1 con la textura de arboles*/
         {
-            std::cerr << "Error al cargar arboles.png" << std::endl;
+            cerr << "Error al cargar arboles.png" << endl;
         }
         capasAtras[1].setTexture(tex[1]);/**este sprite (capasAtras[1]) va a usar esta imagen (tex[1]) como su textura para
                                       dibujarse en pantalla*/
         scaleXY = {capasAtras[1].getGlobalBounds().width, capasAtras[1].getGlobalBounds().height};/**mide el ancho y el alto
                                                                                                 visibles del sprite capasAtras[1]
-                                                                                               (en pÌxeles, tal como se ve ahora
-                                                                                                mismo) y guarda esos dos n˙meros
+                                                                                               (en p√≠xeles, tal como se ve ahora
+                                                                                                mismo) y guarda esos dos n√∫meros
                                                                                                 dentro del vector scaleXY*/
         scaleXY = {(desktop.width/scaleXY.x)*0.8f, (desktop.width/scaleXY.x)*0.8f};/**calcula un factor de escala uniforme para
                                                                                   que el sprite se ajuste al ancho de la pantalla
                                                                                   y lo reduce al 80% para que no ocupe todo el
                                                                                   espacio*/
-        capasAtras[1].setScale(scaleXY);/**aplica al sprite la escala contenida en scaleXY para cambiar su tamaÒo en X e Y seg˙n
-                                        los factores que acab·s de calcular (uniforme al 80% del ancho de la pantalla en tu caso)*/
+        capasAtras[1].setScale(scaleXY);/**aplica al sprite la escala contenida en scaleXY para cambiar su tama√±o en X e Y seg√∫n
+                                        los factores que acab√°s de calcular (uniforme al 80% del ancho de la pantalla en tu caso)*/
 
         capasAtras[1].setPosition(0,/**pone el sprite pegado al borde izquierdo (x = 0) y*/
-        (desktop.height - capasAtras[1].getGlobalBounds().height) / 2.0f);/**centra verticalmente calculando la posiciÛn y como
+        (desktop.height - capasAtras[1].getGlobalBounds().height) / 2.0f);/**centra verticalmente calculando la posici√≥n y como
                                                                          la mitad del espacio sobrante:
                                                                          (alturaPantalla - alturaSprite) / 2*/
     }
@@ -102,7 +103,7 @@ void Fondo_combate::setFondoCombate(sf::View& camara)
     {
         if (!tex[1].loadFromFile("sprites/dojo/2.png"))
         {
-            std::cerr << "Error al cargar 2.png" << std::endl;
+            cerr << "Error al cargar 2.png" << endl;
         }
         capasAtras[1].setTexture(tex[1]);
         scaleXY = {capasAtras[1].getGlobalBounds().width, capasAtras[1].getGlobalBounds().height};
@@ -118,7 +119,7 @@ void Fondo_combate::setFondoCombate(sf::View& camara)
         tex[2].loadFromFile("sprites/dojo/dojo.png");
         if (!tex[2].loadFromFile("sprites/dojo/dojo.png"))
         {
-            std::cerr << "Error al cargar dojo.png" << std::endl;
+            cerr << "Error al cargar dojo.png" << endl;
         }
         capasAtras[2].setTexture(tex[2]);
         scaleXY = {capasAtras[2].getGlobalBounds().width, capasAtras[2].getGlobalBounds().height};
@@ -132,7 +133,7 @@ void Fondo_combate::setFondoCombate(sf::View& camara)
         tex[2].loadFromFile("sprites/dojo/3.png");
         if (!tex[2].loadFromFile("sprites/dojo/3.png"))
         {
-            std::cerr << "Error al cargar 3.png" << std::endl;
+            cerr << "Error al cargar 3.png" << endl;
         }
         capasAtras[2].setTexture(tex[2]);
         scaleXY = {capasAtras[2].getGlobalBounds().width, capasAtras[2].getGlobalBounds().height};
@@ -149,7 +150,7 @@ void Fondo_combate::setFondoCombate(sf::View& camara)
         tex[3].loadFromFile("sprites/dojo/piso.png");
         if (!tex[3].loadFromFile("sprites/dojo/piso.png"))
         {
-            std::cerr << "Error al cargar piso.png" << std::endl;
+            cerr << "Error al cargar piso.png" << endl;
         }
         capasAtras[3].setTexture(tex[3]);
         capasAtras[3].setScale(1,1.3);
@@ -159,7 +160,7 @@ void Fondo_combate::setFondoCombate(sf::View& camara)
         tex[3].loadFromFile("sprites/dojo/4.png");
         if (!tex[3].loadFromFile("sprites/dojo/4.png"))
         {
-            std::cerr << "Error al cargar 4.png" << std::endl;
+            cerr << "Error al cargar 4.png" << endl;
         }
         capasAtras[3].setTexture(tex[3]);
         capasAtras[3].setScale(1,1.7);
@@ -167,8 +168,8 @@ void Fondo_combate::setFondoCombate(sf::View& camara)
 
 
     // Suelo tangible(hit-box?)
-    suelo.setSize(sf::Vector2f(escenarioAncho*1.25, capasAtras[3].getGlobalBounds().height - 1));
-    suelo.setFillColor(sf::Color(0,0,0,0));
+    suelo.setSize(Vector2f(escenarioAncho*1.25, capasAtras[3].getGlobalBounds().height - 1));
+    suelo.setFillColor(Color(0,0,0,0));
     float bordeInferiorDojo = capasAtras[2].getGlobalBounds().top + capasAtras[2].getGlobalBounds().height;
     float alturaSuelo = capasAtras[3].getGlobalBounds().height;
     suelo.setPosition(-escenarioAncho*0.12, bordeInferiorDojo - alturaSuelo);
@@ -182,7 +183,7 @@ void Fondo_combate::setFondoCombate(sf::View& camara)
         tex[4].loadFromFile("sprites/dojo/luz.png");
         if (!tex[4].loadFromFile("sprites/dojo/luz.png"))
         {
-            std::cerr << "Error al cargar luz.png" << std::endl;
+            cerr << "Error al cargar luz.png" << endl;
         }
         capasAdelante[0].setTexture(tex[4]);
         scaleXY = {capasAdelante[0].getGlobalBounds().width, capasAdelante[0].getGlobalBounds().height};
@@ -196,7 +197,7 @@ void Fondo_combate::setFondoCombate(sf::View& camara)
         tex[4].loadFromFile("sprites/dojo/5.png");
         if (!tex[4].loadFromFile("sprites/dojo/5.png"))
         {
-            std::cerr << "Error al cargar 5.png" << std::endl;
+            cerr << "Error al cargar 5.png" << endl;
         }
         capasAdelante[0].setTexture(tex[4]);
         scaleXY = {capasAdelante[0].getGlobalBounds().width, capasAdelante[0].getGlobalBounds().height};
@@ -206,12 +207,12 @@ void Fondo_combate::setFondoCombate(sf::View& camara)
         capasAdelante[0].setPosition((capasAtras[2].getGlobalBounds().width - capasAdelante[0].getGlobalBounds().width), capasAtras[2].getGlobalBounds().top);
     }
 
-    margenes_negros.setSize(sf::Vector2f(escenarioAncho*1.5, desktop.height/4));
-    margenes_negros.setFillColor(sf::Color(0,0,0));
+    margenes_negros.setSize(Vector2f(escenarioAncho*1.5, desktop.height/4));
+    margenes_negros.setFillColor(Color(0,0,0));
 }
 
 void Fondo_combate::setSuelo() {}
-void Fondo_combate::updateFondo(float& camaraX, sf::VideoMode& desktop)
+void Fondo_combate::updateFondo(float& camaraX, VideoMode& desktop)
 {
     capasAtras[0].setPosition(camaraX * 1.2f - desktop.width/1.3, capasAtras[0].getPosition().y);
     if (tipo == 1)
@@ -224,37 +225,37 @@ void Fondo_combate::updateFondo(float& camaraX, sf::VideoMode& desktop)
     }
 }
 
-const sf::Sprite& Fondo_combate::getCapasAtras(int i)
+const Sprite& Fondo_combate::getCapasAtras(int i)
 {
     return capasAtras[i];
 }
 
-const sf::Sprite& Fondo_combate::getCapasAdelante(int i)
+const Sprite& Fondo_combate::getCapasAdelante(int i)
 {
     return capasAdelante[i];
 }
 
-sf::FloatRect Fondo_combate::getSuelo() const
+FloatRect Fondo_combate::getSuelo() const
 {
     return suelo.getGlobalBounds();
 }
 
-const sf::RectangleShape& Fondo_combate::getSueloRect() const
+const RectangleShape& Fondo_combate::getSueloRect() const
 {
     return suelo;
 }
 
-sf::FloatRect Fondo_combate::getMLeft()
+FloatRect Fondo_combate::getMLeft()
 {
     return margen_left.getGlobalBounds();
 }
 
-sf::FloatRect Fondo_combate::getMRight()
+FloatRect Fondo_combate::getMRight()
 {
     return margen_right.getGlobalBounds();
 }
 
-void Fondo_combate::drawCapasAtras(sf::RenderWindow& window)
+void Fondo_combate::drawCapasAtras(RenderWindow& window)
 {
     for (int i=0; i<3; i++)
     {
@@ -280,7 +281,7 @@ void Fondo_combate::drawCapasAtras(sf::RenderWindow& window)
     window.draw(margenes_negros);
 }
 
-void Fondo_combate::drawCapasAdelante(sf::RenderWindow& window)
+void Fondo_combate::drawCapasAdelante(RenderWindow& window)
 {
     for (int i=0; i<1; i++)
     {

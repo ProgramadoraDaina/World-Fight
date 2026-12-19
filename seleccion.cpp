@@ -17,18 +17,18 @@ Selector::Selector() {
     m_spr_logo.setTexture(m_tex_logo);
 
     // Resolución actual
-    sf::VideoMode desktop = sf::VideoMode::getDesktopMode();
+    VideoMode desktop = VideoMode::getDesktopMode();
     float screenAncho  = static_cast<float>(desktop.width);
     float screenAlto = static_cast<float>(desktop.height);
 
     // Escala del fondo (sin deformación)
     float scaleX = screenAncho / m_tex_fondo.getSize().x;
     float scaleY = screenAlto / m_tex_fondo.getSize().y;
-    float finalScale = std::max(scaleX, scaleY);
+    float finalScale = max(scaleX, scaleY);
     m_spr_fondo.setScale(finalScale, finalScale);
 
     // Base tomada del ancho del fondo (sin hardcode)
-    sf::Vector2u bgSize = m_tex_fondo.getSize();
+    Vector2u bgSize = m_tex_fondo.getSize();
     float baseWidth = static_cast<float>(bgSize.x);
     float uiScale = screenAncho / baseWidth;
 
@@ -43,25 +43,25 @@ Selector::Selector() {
     m_camila.loadFromFile("assets/camila estatico.png");
 
     ryu_sprite.setTexture(m_ryu);
-    ryu_sprite.setTextureRect(sf::IntRect(55, 40, 425, 425));
+    ryu_sprite.setTextureRect(IntRect(55, 40, 425, 425));
 
     joseph_sprite.setTexture(m_joseph);
-    joseph_sprite.setTextureRect(sf::IntRect(12, 0, 140, 148));
+    joseph_sprite.setTextureRect(IntRect(12, 0, 140, 148));
 
     moon_sprite.setTexture(m_moon);
-    moon_sprite.setTextureRect(sf::IntRect(72, 5, 188, 192));
+    moon_sprite.setTextureRect(IntRect(72, 5, 188, 192));
 
     camila_sprite.setTexture(m_camila);
-    camila_sprite.setTextureRect(sf::IntRect(82, 5, 192, 192));
+    camila_sprite.setTextureRect(IntRect(82, 5, 192, 192));
 
     // Textos
     m_t1.setFont(m_f1);
-    m_t1.setFillColor(sf::Color::White);
+    m_t1.setFillColor(Color::White);
     m_t1.setString("Jugar");
     m_t1.setCharacterSize(static_cast<unsigned>(15 * uiScale));
 
     m_t2.setFont(m_f1);
-    m_t2.setFillColor(sf::Color::White);
+    m_t2.setFillColor(Color::White);
     m_t2.setString("Volver");
     m_t2.setCharacterSize(static_cast<unsigned>(15 * uiScale));
 
@@ -69,12 +69,12 @@ Selector::Selector() {
     float buttonWidth  = 200.f * uiScale;
     float buttonHeight = 30.f * uiScale;
 
-    boton1.setSize(sf::Vector2f(buttonWidth, buttonHeight));
-    boton1.setFillColor(sf::Color(212, 43, 43));
+    boton1.setSize(Vector2f(buttonWidth, buttonHeight));
+    boton1.setFillColor(Color(212, 43, 43));
     boton1.setPosition(30.f * uiScale, 220.f * uiScale);
 
-    boton2.setSize(sf::Vector2f(buttonWidth, buttonHeight));
-    boton2.setFillColor(sf::Color(212, 43, 43));
+    boton2.setSize(Vector2f(buttonWidth, buttonHeight));
+    boton2.setFillColor(Color(212, 43, 43));
     boton2.setPosition(30.f * uiScale, 260.f * uiScale);
 
     // Centrar textos en botones
@@ -107,9 +107,9 @@ Selector::~Selector()
 }
 
 // Manejo de eventos en la pantalla de selección
-void Selector::ProcessEvents(Juego &juego, sf::Event &event)
+void Selector::ProcessEvents(Juego &juego, Event &event)
 {
-    if (event.type == Event::MouseButtonPressed || event.type == sf::Event::KeyPressed)
+    if (event.type == Event::MouseButtonPressed || event.type == Event::KeyPressed)
     {
         Vector2f mousePos = Vector2f(Mouse::getPosition(juego.GetWindow())); // Posición del mouse
 
@@ -124,49 +124,49 @@ void Selector::ProcessEvents(Juego &juego, sf::Event &event)
         FloatRect camilaBounds = camila_sprite.getGlobalBounds();
 
         // Resetear opacidad (todos blancos)
-        ryu_sprite.setColor(sf::Color(255, 255, 255, 255));
-        joseph_sprite.setColor(sf::Color(255, 255, 255, 255));
-        moon_sprite.setColor(sf::Color(255, 255, 255, 255));
-        camila_sprite.setColor(sf::Color(255, 255, 255, 255));
+        ryu_sprite.setColor(Color(255, 255, 255, 255));
+        joseph_sprite.setColor(Color(255, 255, 255, 255));
+        moon_sprite.setColor(Color(255, 255, 255, 255));
+        camila_sprite.setColor(Color(255, 255, 255, 255));
 
         // Colores para selección
         Color red(255, 0, 0, 200);   // Jugador 1
         Color blue(3, 74, 252, 200); // Jugador 2
 
-        if (event.type == sf::Event::KeyPressed)
+        if (event.type == Event::KeyPressed)
         {
             //Jugador 1
-            if (event.key.code == sf::Keyboard::A)
+            if (event.key.code == Keyboard::A)
             {
                 posj1[0] = false;
             }
-            else if (event.key.code == sf::Keyboard::D)
+            else if (event.key.code == Keyboard::D)
             {
                 posj1[0] = true;
             }
-            else if (event.key.code == sf::Keyboard::W)
+            else if (event.key.code == Keyboard::W)
             {
                 posj1[1] = false;
             }
-            else if (event.key.code == sf::Keyboard::S)
+            else if (event.key.code == Keyboard::S)
             {
                 posj1[1] = true;
             }
 
             //Jugador 2
-            if (event.key.code == sf::Keyboard::Left)
+            if (event.key.code == Keyboard::Left)
             {
                 posj2[0] = false;
             }
-            else if (event.key.code == sf::Keyboard::Right)
+            else if (event.key.code == Keyboard::Right)
             {
                 posj2[0] = true;
             }
-            else if (event.key.code == sf::Keyboard::Up)
+            else if (event.key.code == Keyboard::Up)
             {
                 posj2[1] = false;
             }
-            else if (event.key.code == sf::Keyboard::Down)
+            else if (event.key.code == Keyboard::Down)
             {
                 posj2[1] = true;
             }
@@ -297,14 +297,14 @@ void Selector::ProcessEvents(Juego &juego, sf::Event &event)
             seleccionadoP2->setColor(red);
 
         // Botón "Empezar" → iniciar combate si ambos jugadores están seleccionados
-        if (button1Bounds.contains(mousePos) || event.key.code == sf::Keyboard::Enter || event.key.code == sf::Keyboard::Space)
+        if (button1Bounds.contains(mousePos) || event.key.code == Keyboard::Enter || event.key.code == Keyboard::Space)
         {
             if(Jugador_uno != "" && Jugador_dos != "")
             {
                 juego.SetFondo(new Combate(Jugador_uno, Jugador_dos, juego.GetWindow2()));
             }
         }
-        else if (button2Bounds.contains(mousePos) || event.key.code == sf::Keyboard::Escape)
+        else if (button2Bounds.contains(mousePos) || event.key.code == Keyboard::Escape)
         {
             juego.SetFondo(new Menu()); // Botón "Go back" → volver al menú
         }
@@ -318,7 +318,7 @@ void Selector::Update(Juego &juego)
 }
 
 // Dibuja la pantalla de selección
-void Selector::Draw(sf::RenderWindow &window)
+void Selector::Draw(RenderWindow &window)
 {
     window.clear({0, 0, 0});           // Limpia pantalla
     window.draw(m_spr_fondo);     // Dibuja fondo
