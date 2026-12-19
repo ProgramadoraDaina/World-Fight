@@ -1,0 +1,54 @@
+# Architecture
+
+World Fight is being migrated from SFML 2 (legacy, repo root) to SDL3 (new code, `src/`).
+
+## Layers
+
+```
+src/
+  core/    pure game rules, NO SDL includes
+  app/     game loop, scene management (orchestration)
+  infra/   SDL adapters: window/renderer, textures, (later) audio, input, fonts
+  ui/      scenes and presentation
+  main.cpp composition root
+```
+
+Dependency rule (arrow = "may include"):
+
+- `core` includes nothing from the other layers (no SDL, windows or files).
+- `ui` may include `core` and `infra`; it never includes `app`. Scenes talk to the game loop
+  only through the `ui::SceneControl` interface (`src/ui/SceneControl.h`).
+- `infra` may include `core`; it never includes `app` or `ui`.
+- `app` may include everything: it implements the `ui` interfaces (`SceneManager` implements
+  `SceneControl`) and wires `ui` and `infra` together. `main.cpp` is the composition root.
+
+This keeps the rules testable headless and makes the rendering backend replaceable.
+
+Key decisions:
+- Fixed timestep (60 Hz) with an accumulator and a clamped frame time.
+- `SceneManager` only stores a *pending* scene; the swap happens at the end of the frame
+  (`applyPendingChange`). This fixes the legacy use-after-free where a scene deleted itself
+  from inside its own event handler.
+- Logical presentation 1280x720 with letterbox: scenes use logical coordinates and scale to any window size.
+- Assets live in `assets/`; the build copies them next to the exe, and the game resolves them at runtime as `<exe dir>/assets` (`infra::resolveAssetRoot`). Set the env var `WF_ASSET_ROOT` to override the location during development.
+
+## Strangler plan
+
+The legacy SFML game (root `*.cpp`/`*.h`, `World Fight.cbp`, bundled `SFML/`) stays intact and
+playable from Code::Blocks. Its asset paths now point to `assets/`. New features are ported
+into `src/` slice by slice (menu, selection, combat, ...) until feature parity, then the legacy
+sources are removed.
+
+## Build (MSYS2 UCRT64)
+
+Requirements in `C:\msys64\ucrt64`: g++, cmake, ninja, SDL3, SDL3_image, SDL3_ttf.
+
+```
+export PATH=/c/msys64/ucrt64/bin:$PATH
+cmake --preset debug          # or: release
+cmake --build --preset debug
+build/debug/world_fight.exe   # add --smoke-frames 120 to exit after 120 frames
+```
+
+A post-build step copies the SDL DLLs and their transitive dependencies next to the exe, and
+libgcc/libstdc++ are linked statically, so the exe runs without MSYS2 on `PATH`.

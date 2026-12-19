@@ -1,0 +1,36 @@
+#include "app/Game.h"
+
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
+
+#include <charconv>
+#include <cstdint>
+#include <cstring>
+#include <exception>
+#include <string_view>
+#include <system_error>
+
+int main(int argc, char* argv[]) {
+    wf::app::GameOptions options;
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--smoke-frames") == 0) {
+            const std::string_view text = (i + 1 < argc) ? argv[++i] : std::string_view{};
+            std::uint64_t frames = 0;
+            const auto [end, ec] = std::from_chars(text.data(), text.data() + text.size(), frames);
+            if (text.empty() || ec != std::errc{} || end != text.data() + text.size() || frames == 0) {
+                SDL_Log("Invalid --smoke-frames value (expected an integer > 0)");
+                return 1;
+            }
+            options.maxFrames = frames;
+        }
+    }
+
+    try {
+        wf::app::Game game(options);
+        return game.run();
+    } catch (const std::exception& e) {
+        SDL_Log("Fatal error: %s", e.what());
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "World Fight", e.what(), nullptr);
+        return 1;
+    }
+}
