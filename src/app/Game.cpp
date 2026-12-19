@@ -1,6 +1,8 @@
 #include "app/Game.h"
 
-#include "ui/BootScene.h"
+#include "infra/Screenshot.h"
+#include "ui/MenuScene.h"
+#include "ui/SceneContext.h"
 
 #include <SDL3/SDL.h>
 
@@ -10,8 +12,8 @@
 namespace wf::app {
 
 Game::Game(GameOptions options)
-    : options_(options), sdl_(), textures_(sdl_.renderer(), infra::resolveAssetRoot()) {
-    scenes_.requestChange(std::make_unique<ui::BootScene>(textures_, scenes_));
+    : options_(options), sdl_(), textures_(sdl_.renderer(), infra::resolveAssetRoot()), fonts_(infra::resolveAssetRoot()) {
+    scenes_.requestChange(std::make_unique<ui::MenuScene>(ui::SceneContext{textures_, fonts_, scenes_}));
     scenes_.applyPendingChange();
 }
 
@@ -33,8 +35,11 @@ int Game::run() {
             SDL_ConvertEventToRenderCoordinates(&sdl_.renderer(), &event);
             if (event.type == SDL_EVENT_QUIT) {
                 scenes_.requestQuit();
-            } else if (ui::Scene* scene = scenes_.current()) {
-                scene->handleEvent(event);
+            } else {
+                gamepads_.handleEvent(event);
+                if (ui::Scene* scene = scenes_.current()) {
+                    scene->handleEvent(event);
+                }
             }
         }
 
@@ -50,6 +55,9 @@ int Game::run() {
         SDL_RenderClear(&renderer);
         if (ui::Scene* scene = scenes_.current()) {
             scene->render(renderer);
+        }
+        if (options_.screenshotPath && options_.maxFrames && frames + 1 >= *options_.maxFrames) {
+            infra::saveScreenshot(renderer, *options_.screenshotPath);
         }
         SDL_RenderPresent(&renderer);
 

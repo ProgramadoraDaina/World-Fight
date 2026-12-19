@@ -2,17 +2,22 @@
 
 #include "app/SceneManager.h"
 #include "infra/AssetRoot.h"
+#include "infra/FontCache.h"
+#include "infra/GamepadManager.h"
 #include "infra/SdlContext.h"
 #include "infra/TextureCache.h"
 
 #include <cstdint>
 #include <optional>
+#include <string>
 
 namespace wf::app {
 
 struct GameOptions {
     // When set, the game exits after this many rendered frames (automated smoke tests).
     std::optional<std::uint64_t> maxFrames;
+    // Dev only: with maxFrames, saves the last rendered frame as a BMP before exiting.
+    std::optional<std::string> screenshotPath;
 };
 
 class Game {
@@ -30,6 +35,8 @@ private:
     GameOptions options_;
     infra::SdlContext sdl_;  // must be initialised before resolving assets (SDL_GetBasePath)
     infra::TextureCache textures_;
+    infra::FontCache fonts_;
+    infra::GamepadManager gamepads_;
     SceneManager scenes_;
 };
 

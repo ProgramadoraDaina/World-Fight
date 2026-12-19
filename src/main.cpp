@@ -22,7 +22,17 @@ int main(int argc, char* argv[]) {
                 return 1;
             }
             options.maxFrames = frames;
+        } else if (std::strcmp(argv[i], "--screenshot") == 0) {
+            if (i + 1 >= argc) {
+                SDL_Log("--screenshot needs a file path");
+                return 1;
+            }
+            options.screenshotPath = argv[++i];
         }
+    }
+    if (options.screenshotPath && !options.maxFrames) {
+        SDL_Log("--screenshot requires --smoke-frames");
+        return 1;
     }
 
     try {

@@ -15,9 +15,15 @@ add_executable(world_fight
     src/app/Game.cpp
     src/app/SceneManager.cpp
     src/infra/AssetRoot.cpp
+    src/infra/FontCache.cpp
+    src/infra/GamepadManager.cpp
+    src/infra/Screenshot.cpp
+    src/infra/TextLabel.cpp
     src/infra/SdlContext.cpp
     src/infra/TextureCache.cpp
-    src/ui/BootScene.cpp
+    src/ui/Backdrop.cpp
+    src/ui/MenuScene.cpp
+    src/ui/PlaceholderScene.cpp
 )
 
 target_include_directories(world_fight PRIVATE src)
