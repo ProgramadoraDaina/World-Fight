@@ -5,11 +5,12 @@
 
 #include <set>
 
+using namespace std;
 using namespace wf::core;
 
 TEST(roster_has_unique_ids_and_names) {
-    std::set<int> ids;
-    std::set<std::string_view> names;
+    set<int> ids;
+    set<string_view> names;
     for (const CharacterInfo& info : roster()) {
         ids.insert(static_cast<int>(info.id));
         names.insert(info.displayName);

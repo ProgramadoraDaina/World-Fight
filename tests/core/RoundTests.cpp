@@ -4,6 +4,7 @@
 
 #include <cmath>
 
+using namespace std;
 using namespace wf::core;
 using namespace wf::test;
 
@@ -20,7 +21,7 @@ Sim makeSim(double gap = 125.0, double p1x = 600.0) {
 // por intento). Se espeja para P2, así que dos luchadores así se comportan igual (se usa para
 // intercambios sincronizados).
 void chaseAndKick(Pad& pad, const Fighter& self, const Fighter& other, bool movesRight, double range) {
-    const double distance = std::fabs(self.x() - other.x());
+    const double distance = fabs(self.x() - other.x());
     pad.held.left = false;
     pad.held.right = false;
     if (distance > range) {

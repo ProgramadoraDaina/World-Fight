@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
+using namespace std;
 using namespace wf::core;
 using namespace wf::test;
 
@@ -82,7 +83,7 @@ TEST(jump_arc_matches_scaled_legacy_numbers) {
     do {
         f.update(kDt, pad.read());
         pad.held.jump = false;
-        peak = std::max(peak, f.heightAboveGround());
+        peak = max(peak, f.heightAboveGround());
         ++airTicks;
     } while (f.airborne() && airTicks < 200);
     CHECK(f.state() == FighterState::Idle);
@@ -758,7 +759,7 @@ namespace {
 
 constexpr double kStepSizes[] = {1.0 / 30.0, 1.0 / 60.0, 1.0 / 120.0};
 
-int ticksFor(double seconds, double dt) { return static_cast<int>(std::lround(seconds / dt)); }
+int ticksFor(double seconds, double dt) { return static_cast<int>(lround(seconds / dt)); }
 
 }  // namespace
 

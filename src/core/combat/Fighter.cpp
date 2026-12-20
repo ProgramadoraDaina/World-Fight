@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+using namespace std;
+
 namespace wf::core {
 
 namespace {
@@ -40,10 +42,10 @@ bool Fighter::isAttacking() const {
     return state_ == FighterState::Punch || state_ == FighterState::Kick;
 }
 
-std::optional<AttackKind> Fighter::attack() const {
+optional<AttackKind> Fighter::attack() const {
     if (state_ == FighterState::Punch) return AttackKind::Punch;
     if (state_ == FighterState::Kick) return AttackKind::Kick;
-    return std::nullopt;
+    return nullopt;
 }
 
 AttackPhase Fighter::attackPhase() const {
@@ -56,11 +58,11 @@ AttackPhase Fighter::attackPhase() const {
 }
 
 double Fighter::shockRemaining() const {
-    return state_ == FighterState::Shock ? std::max(0.0, kShockSeconds - stateTime_) : 0.0;
+    return state_ == FighterState::Shock ? max(0.0, kShockSeconds - stateTime_) : 0.0;
 }
 
 double Fighter::hitStunRemaining() const {
-    return state_ == FighterState::HitStun ? std::max(0.0, kHitStunSeconds - stateTime_) : 0.0;
+    return state_ == FighterState::HitStun ? max(0.0, kHitStunSeconds - stateTime_) : 0.0;
 }
 
 Rect Fighter::hurtbox() const { return worldRect(data_->hurtbox, x_, y_, facingSign()); }
@@ -69,8 +71,8 @@ Rect Fighter::pushbox() const {
     return {x_ - data_->pushWidth * 0.5, y_ - data_->pushHeight, data_->pushWidth, data_->pushHeight};
 }
 
-std::optional<Rect> Fighter::hitbox() const {
-    if (attackPhase() != AttackPhase::Active) return std::nullopt;
+optional<Rect> Fighter::hitbox() const {
+    if (attackPhase() != AttackPhase::Active) return nullopt;
     return worldRect(data_->hitbox, x_, y_, facingSign());
 }
 
@@ -113,7 +115,7 @@ void Fighter::startPush(int direction, double distance, double seconds) {
 void Fighter::applyPush(double dt) {
     if (pushDirection_ == 0 || pushElapsed_ >= pushSeconds_) return;
     const double t0 = pushElapsed_;
-    const double t1 = std::min(t0 + dt, pushSeconds_);
+    const double t1 = min(t0 + dt, pushSeconds_);
     const double v0 = 2.0 * pushDistance_ / pushSeconds_;
     const auto travelled = [&](double t) { return v0 * (t - t * t / (2.0 * pushSeconds_)); };
     x_ += pushDirection_ * (travelled(t1) - travelled(t0));
@@ -122,7 +124,7 @@ void Fighter::applyPush(double dt) {
 
 void Fighter::clampToStage() {
     const double half = data_->pushWidth * 0.5;
-    x_ = std::clamp(x_, half, kStageWidth - half);
+    x_ = clamp(x_, half, kStageWidth - half);
 }
 
 void Fighter::moveX(double dx) {
@@ -148,9 +150,9 @@ void Fighter::startAttack(AttackKind kind) {
     if (kind == AttackKind::Punch) punchCooldown_ = kPunchCooldownSeconds;
 }
 
-void Fighter::update(double dt, const FighterInput& input, std::optional<double> opponentX) {
+void Fighter::update(double dt, const FighterInput& input, optional<double> opponentX) {
     stateTime_ += dt;
-    punchCooldown_ = std::max(0.0, punchCooldown_ - dt);
+    punchCooldown_ = max(0.0, punchCooldown_ - dt);
 
     switch (state_) {
         case FighterState::Knockout:
@@ -188,7 +190,7 @@ void Fighter::update(double dt, const FighterInput& input, std::optional<double>
     updateGround(dt, input, opponentX);
 }
 
-void Fighter::updateGround(double dt, const FighterInput& input, std::optional<double> opponentX) {
+void Fighter::updateGround(double dt, const FighterInput& input, optional<double> opponentX) {
     // 1. Un ataque que completó su animación termina. Las pulsaciones hechas durante ella se ignoraron.
     if (const auto kind = attack(); kind && reached(stateTime_, data_->timing(*kind).duration())) {
         enter(airborne_ ? FighterState::Jump : FighterState::Idle);
@@ -220,7 +222,7 @@ void Fighter::updateGround(double dt, const FighterInput& input, std::optional<d
     const bool canMove = !attacking || airborne_;
     if (dir != 0 && canMove) {
         bool allowed = true;
-        if (opponentX && std::abs(x_ - *opponentX) >= kMaxFighterDistance) {
+        if (opponentX && abs(x_ - *opponentX) >= kMaxFighterDistance) {
             // Demasiado lejos: solo se permiten movimientos hacia el oponente.
             allowed = (dir < 0 && x_ > *opponentX) || (dir > 0 && x_ < *opponentX);
         }
@@ -249,7 +251,7 @@ HitResult Fighter::receiveHit(AttackKind kind, int pushDirection, const RandomSo
     const bool punch = kind == AttackKind::Punch;
     HitResult result;
     result.damage = punch ? kPunchDamage : kKickDamage;
-    life_ = std::max(0.0, life_ - result.damage);
+    life_ = max(0.0, life_ - result.damage);
     facing_ = pushDirection > 0 ? Facing::Left : Facing::Right;  // girar hacia el atacante
 
     if (life_ <= 0.0) {

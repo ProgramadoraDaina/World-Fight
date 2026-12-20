@@ -6,10 +6,12 @@
 #include <cmath>
 #include <utility>
 
+using namespace std;
+
 namespace wf::core {
 
 Round::Round(Matchup matchup, RandomSource random)
-    : fighters_{Fighter(matchup.player1), Fighter(matchup.player2)}, random_(std::move(random)) {
+    : fighters_{Fighter(matchup.player1), Fighter(matchup.player2)}, random_(move(random)) {
     restart();
 }
 
@@ -30,7 +32,7 @@ void Round::celebrate(Player player) { mutableFighter(player).celebrate(); }
 int Round::timeBonus() const { return static_cast<int>(bonusPoints_ + kTimeEpsilon); }
 
 int Round::displaySeconds() const {
-    return std::max(0, static_cast<int>(std::ceil(secondsRemaining_ - kTimeEpsilon)));
+    return max(0, static_cast<int>(ceil(secondsRemaining_ - kTimeEpsilon)));
 }
 
 void Round::update(double dt, const FighterInput& player1, const FighterInput& player2) {
@@ -48,15 +50,15 @@ void Round::update(double dt, const FighterInput& player1, const FighterInput& p
     if (over) return;
 
     resolveHits(p1, p2);
-    secondsRemaining_ = std::max(0.0, secondsRemaining_ - dt);
+    secondsRemaining_ = max(0.0, secondsRemaining_ - dt);
     bonusPoints_ += kTimeBonusPerSecond * dt;
     checkEnd();
 }
 
 void Round::resolveHits(Fighter& p1, Fighter& p2) {
     // Primero se deciden ambos golpes, desde el mismo estado, y luego se aplican.
-    const std::optional<Hit> onP2 = findHit(p1, p2);
-    const std::optional<Hit> onP1 = findHit(p2, p1);
+    const optional<Hit> onP2 = findHit(p1, p2);
+    const optional<Hit> onP1 = findHit(p2, p1);
 
     const auto points = [](AttackKind kind) { return kind == AttackKind::Punch ? kPunchScore : kKickScore; };
     if (onP2) {
@@ -78,11 +80,11 @@ void Round::checkEnd() {
     const bool ko2 = p2.life() <= 0.0;
 
     if (ko1 && ko2) {
-        result_ = RoundResult{std::nullopt, RoundEnd::DoubleKnockOut};
+        result_ = RoundResult{nullopt, RoundEnd::DoubleKnockOut};
     } else if (ko1 || ko2) {
         result_ = RoundResult{ko1 ? Player::Two : Player::One, RoundEnd::KnockOut};
     } else if (secondsRemaining_ <= kTimeEpsilon) {
-        std::optional<Player> winner;
+        optional<Player> winner;
         if (p1.life() > p2.life()) winner = Player::One;
         else if (p2.life() > p1.life()) winner = Player::Two;
         result_ = RoundResult{winner, RoundEnd::TimeOut};

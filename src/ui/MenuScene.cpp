@@ -12,13 +12,16 @@
 #include <string>
 #include <utility>
 
+using namespace std;
+using namespace wf::infra;
+
 namespace wf::ui {
 
 namespace {
 
 constexpr const char* kFont = "fonts/arcade.ttf";
-constexpr float kScreenW = static_cast<float>(infra::SdlContext::kLogicalWidth);
-constexpr float kScreenH = static_cast<float>(infra::SdlContext::kLogicalHeight);
+constexpr float kScreenW = static_cast<float>(SdlContext::kLogicalWidth);
+constexpr float kScreenH = static_cast<float>(SdlContext::kLogicalHeight);
 
 // El menú legado ubicaba todo en relación con el ancho del escritorio, usando el ancho de la
 // imagen de fondo como referencia de diseño. Estos valores son los números del legado en ese espacio.
@@ -57,24 +60,24 @@ MenuScene::MenuScene(SceneContext context)
                  logoH * kLogoScale * uiScale};
 
     TTF_Font& font = context_.fonts.get(kFont, kFontSize * uiScale);
-    const std::pair<Destination, const char*> entries[] = {
+    const pair<Destination, const char*> entries[] = {
         {Destination::Play, "Empezar a Jugar"},
         {Destination::Leaderboard, "Tabla de clasificacion"},
         {Destination::Instructions, "Como jugar / Instrucciones"},
     };
-    for (std::size_t i = 0; i < std::size(entries); ++i) {
-        infra::TextLabel label(font, entries[i].second, kWhite);
+    for (size_t i = 0; i < size(entries); ++i) {
+        TextLabel label(font, entries[i].second, kWhite);
         const float w = static_cast<float>(label.width()) + kMarginX * uiScale;
         const float h = static_cast<float>(label.height()) + kMarginY * uiScale;
         const SDL_FRect rect{kScreenW * kButtonLeft, kScreenH * kButtonRows[i], w, h};
         const float labelX = rect.x + (w - static_cast<float>(label.width())) * 0.5F;
         const float labelY = rect.y + (h - static_cast<float>(label.height())) * 0.5F;
-        buttons_.push_back(Button{entries[i].first, std::move(label), rect, labelX, labelY});
+        buttons_.push_back(Button{entries[i].first, move(label), rect, labelX, labelY});
     }
 }
 
 int MenuScene::buttonAt(float x, float y) const {
-    for (std::size_t i = 0; i < buttons_.size(); ++i) {
+    for (size_t i = 0; i < buttons_.size(); ++i) {
         if (contains(buttons_[i].rect, x, y)) {
             return static_cast<int>(i);
         }
@@ -83,28 +86,28 @@ int MenuScene::buttonAt(float x, float y) const {
 }
 
 void MenuScene::select(int index) {
-    selected_ = std::clamp(index, 0, static_cast<int>(buttons_.size()) - 1);
+    selected_ = clamp(index, 0, static_cast<int>(buttons_.size()) - 1);
 }
 
 void MenuScene::activate(int index) {
-    const std::string title = [&] {
-        switch (buttons_[static_cast<std::size_t>(index)].destination) {
+    const string title = [&] {
+        switch (buttons_[static_cast<size_t>(index)].destination) {
             case Destination::Play: return "Empezar a Jugar";
             case Destination::Leaderboard: return "Tabla de clasificacion";
             case Destination::Instructions: return "Como jugar / Instrucciones";
         }
         return "";
     }();
-    if (buttons_[static_cast<std::size_t>(index)].destination == Destination::Instructions) {
-        context_.scenes.requestChange(std::make_unique<InstructionsScene>(context_));
+    if (buttons_[static_cast<size_t>(index)].destination == Destination::Instructions) {
+        context_.scenes.requestChange(make_unique<InstructionsScene>(context_));
         return;
     }
-    if (buttons_[static_cast<std::size_t>(index)].destination == Destination::Play) {
-        context_.scenes.requestChange(std::make_unique<SelectorScene>(context_));
+    if (buttons_[static_cast<size_t>(index)].destination == Destination::Play) {
+        context_.scenes.requestChange(make_unique<SelectorScene>(context_));
         return;
     }
     // El ranking aún no está portado.
-    context_.scenes.requestChange(std::make_unique<PlaceholderScene>(context_, title));
+    context_.scenes.requestChange(make_unique<PlaceholderScene>(context_, title));
 }
 
 void MenuScene::handleEvent(const SDL_Event& event) {
@@ -161,7 +164,7 @@ void MenuScene::update(double /*dt*/) {}
 void MenuScene::render(SDL_Renderer& renderer) {
     drawCoverBackdrop(renderer, *background_);
     SDL_RenderTexture(&renderer, logo_, nullptr, &logoRect_);
-    for (std::size_t i = 0; i < buttons_.size(); ++i) {
+    for (size_t i = 0; i < buttons_.size(); ++i) {
         Button& button = buttons_[i];
         const SDL_Color c = static_cast<int>(i) == selected_ ? kSelected : kNormal;
         SDL_SetRenderDrawColor(&renderer, c.r, c.g, c.b, c.a);

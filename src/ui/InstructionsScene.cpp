@@ -8,13 +8,16 @@
 #include <string>
 #include <utility>
 
+using namespace std;
+using namespace wf::infra;
+
 namespace wf::ui {
 
 namespace {
 
 constexpr const char* kFont = "fonts/arcade.ttf";
-constexpr float kScreenW = static_cast<float>(infra::SdlContext::kLogicalWidth);
-constexpr float kScreenH = static_cast<float>(infra::SdlContext::kLogicalHeight);
+constexpr float kScreenW = static_cast<float>(SdlContext::kLogicalWidth);
+constexpr float kScreenH = static_cast<float>(SdlContext::kLogicalHeight);
 
 // Como en la pantalla legada, cada número de abajo se expresa en píxeles de la imagen de fondo y
 // se multiplica por `scale_` (ancho lógico / ancho del fondo) al construir.
@@ -87,11 +90,11 @@ InstructionsScene::InstructionsScene(SceneContext context)
 }
 
 void InstructionsScene::addLine(float fontSize, const char* text, float x, float y) {
-    lines_.push_back(Line{infra::TextLabel(context_.fonts.get(kFont, fontSize * scale_), text, kWhite), x, y});
+    lines_.push_back(Line{TextLabel(context_.fonts.get(kFont, fontSize * scale_), text, kWhite), x, y});
 }
 
 void InstructionsScene::goBack() {
-    context_.scenes.requestChange(std::make_unique<MenuScene>(context_));
+    context_.scenes.requestChange(make_unique<MenuScene>(context_));
 }
 
 void InstructionsScene::handleEvent(const SDL_Event& event) {

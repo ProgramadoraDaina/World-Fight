@@ -2,19 +2,21 @@
 
 #include <algorithm>
 
+using namespace std;
+
 namespace wf::core {
 
 namespace {
 
-Player playerAt(std::size_t index) {
+Player playerAt(size_t index) {
     return index == 0 ? Player::One : Player::Two;
 }
 
 }  // namespace
 
 bool PlayerSlots::isKnown(DeviceId id) const {
-    return std::ranges::find(slots_, std::optional<DeviceId>(id)) != slots_.end() ||
-           std::ranges::find(waiting_, id) != waiting_.end();
+    return ranges::find(slots_, optional<DeviceId>(id)) != slots_.end() ||
+           ranges::find(waiting_, id) != waiting_.end();
 }
 
 void PlayerSlots::connect(DeviceId id) {
@@ -31,7 +33,7 @@ void PlayerSlots::connect(DeviceId id) {
 }
 
 void PlayerSlots::disconnect(DeviceId id) {
-    if (const auto queued = std::ranges::find(waiting_, id); queued != waiting_.end()) {
+    if (const auto queued = ranges::find(waiting_, id); queued != waiting_.end()) {
         waiting_.erase(queued);
         return;
     }
@@ -47,13 +49,13 @@ void PlayerSlots::disconnect(DeviceId id) {
     }
 }
 
-std::optional<Player> PlayerSlots::playerFor(DeviceId id) const {
-    for (std::size_t i = 0; i < slots_.size(); ++i) {
+optional<Player> PlayerSlots::playerFor(DeviceId id) const {
+    for (size_t i = 0; i < slots_.size(); ++i) {
         if (slots_[i] == id) {
             return playerAt(i);
         }
     }
-    return std::nullopt;
+    return nullopt;
 }
 
 }  // namespace wf::core

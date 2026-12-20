@@ -2,11 +2,13 @@
 
 #include <array>
 
+using namespace std;
+
 namespace wf::core {
 
 namespace {
 
-constexpr std::array<CharacterInfo, 4> kRoster{{
+constexpr array<CharacterInfo, 4> kRoster{{
     {CharacterId::Ryu, "Ryu"},
     {CharacterId::Joseph, "Joseph"},
     {CharacterId::Camila, "Camila"},
@@ -15,10 +17,10 @@ constexpr std::array<CharacterInfo, 4> kRoster{{
 
 }  // namespace
 
-std::span<const CharacterInfo> roster() { return kRoster; }
+span<const CharacterInfo> roster() { return kRoster; }
 
-std::size_t rosterIndex(CharacterId id) {
-    for (std::size_t i = 0; i < kRoster.size(); ++i) {
+size_t rosterIndex(CharacterId id) {
+    for (size_t i = 0; i < kRoster.size(); ++i) {
         if (kRoster[i].id == id) {
             return i;
         }

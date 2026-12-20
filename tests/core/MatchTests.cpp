@@ -5,6 +5,7 @@
 
 #include <cmath>
 
+using namespace std;
 using namespace wf::core;
 using namespace wf::test;
 
@@ -40,7 +41,7 @@ struct MatchSim {
         for (int i = 0; i < 8000 && match.phase() == MatchPhase::Fighting; ++i) {
             const Fighter& self = match.round().fighter(winner);
             const Fighter& other = match.round().fighter(loser);
-            const double distance = std::fabs(self.x() - other.x());
+            const double distance = fabs(self.x() - other.x());
             pad.held.left = pad.held.right = false;
             if (distance > 130.0) {
                 pad.held.kick = false;
@@ -181,7 +182,7 @@ TEST(double_knock_out_is_a_draw_and_the_round_is_replayed) {
             const Fighter& self = sim.match.round().fighter(p);
             const Fighter& other = sim.match.round().fighter(p == Player::One ? Player::Two : Player::One);
             pad.held.left = pad.held.right = false;
-            if (std::fabs(self.x() - other.x()) > 130.0) {
+            if (fabs(self.x() - other.x()) > 130.0) {
                 pad.held.kick = false;
                 (p == Player::One ? pad.held.right : pad.held.left) = true;
             } else if (self.state() == FighterState::Kick) {
@@ -224,7 +225,7 @@ TEST(time_out_winner_takes_the_round_and_can_decide_the_match_without_victory_po
         sim.pad1.held.left = sim.pad1.held.right = false;
         if (hasHit) {
             sim.pad1.held.kick = false;
-        } else if (std::fabs(self.x() - other.x()) > 130.0) {
+        } else if (fabs(self.x() - other.x()) > 130.0) {
             sim.pad1.held.right = true;
         } else {
             sim.pad1.held.kick = !sim.pad1.held.kick;

@@ -5,12 +5,14 @@
 #include <stdexcept>
 #include <string>
 
+using namespace std;
+
 namespace wf::infra {
 
 namespace {
 
 [[noreturn]] void fail(const char* what) {
-    throw std::runtime_error(std::string(what) + ": " + SDL_GetError());
+    throw runtime_error(string(what) + ": " + SDL_GetError());
 }
 
 }  // namespace

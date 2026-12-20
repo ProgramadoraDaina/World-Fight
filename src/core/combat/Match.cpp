@@ -3,20 +3,22 @@
 #include <algorithm>
 #include <utility>
 
+using namespace std;
+
 namespace wf::core {
 
 Match::Match(Matchup matchup, RandomSource random)
-    : matchup_(matchup), round_(matchup, std::move(random)) {}
+    : matchup_(matchup), round_(matchup, move(random)) {}
 
 int Match::score(Player player) const {
-    const std::size_t i = index(player);
+    const size_t i = index(player);
     // Una vez acreditada la ronda (restart) sus ganancias son cero, así que nada se cuenta dos veces.
     return bankedScore_[i] + round_.scoreGained(player);
 }
 
 double Match::roundOverRemaining() const {
     if (phase_ != MatchPhase::RoundOver) return 0.0;
-    return std::max(0.0, kRoundOverSeconds - roundOverElapsed_);
+    return max(0.0, kRoundOverSeconds - roundOverElapsed_);
 }
 
 void Match::update(double dt, const FighterInput& player1, const FighterInput& player2, bool confirm) {
@@ -45,12 +47,12 @@ void Match::endRound() {
     phase_ = MatchPhase::RoundOver;
     roundOverElapsed_ = 0.0;
 
-    const std::optional<Player> winner = lastRound_->winner;
+    const optional<Player> winner = lastRound_->winner;
     const bool wasTieBreak = consecutiveDraws_ >= kDrawsBeforeTieBreak;
     if (!winner) {  // empate: nadie suma una ronda ganada
         consecutiveDraws_ += 1;
         if (consecutiveDraws_ > kDrawsBeforeTieBreak) {  // el desempate también terminó empatado
-            result_ = MatchResult{MatchOutcome::BothLose, std::nullopt, std::nullopt, 0, false};
+            result_ = MatchResult{MatchOutcome::BothLose, nullopt, nullopt, 0, false};
         }
         return;  // en otro caso la ronda se repite
     }

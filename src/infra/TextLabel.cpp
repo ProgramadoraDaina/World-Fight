@@ -3,6 +3,8 @@
 #include <stdexcept>
 #include <utility>
 
+using namespace std;
+
 namespace wf::infra {
 
 namespace {
@@ -13,16 +15,16 @@ struct SurfaceDeleter {
 
 }  // namespace
 
-TextLabel::TextLabel(TTF_Font& font, std::string text, SDL_Color color)
-    : font_(&font), text_(std::move(text)), color_(color) {
+TextLabel::TextLabel(TTF_Font& font, string text, SDL_Color color)
+    : font_(&font), text_(move(text)), color_(color) {
     measure();
 }
 
-void TextLabel::setText(std::string text) {
+void TextLabel::setText(string text) {
     if (text == text_) {
         return;
     }
-    text_ = std::move(text);
+    text_ = move(text);
     texture_.reset();
     measure();
 }
@@ -39,7 +41,7 @@ void TextLabel::measure() {
     width_ = 0;
     height_ = 0;
     if (!text_.empty() && !TTF_GetStringSize(font_, text_.c_str(), 0, &width_, &height_)) {
-        throw std::runtime_error(std::string("Failed to measure text: ") + SDL_GetError());
+        throw runtime_error(string("Failed to measure text: ") + SDL_GetError());
     }
 }
 
@@ -48,14 +50,14 @@ void TextLabel::draw(SDL_Renderer& renderer, float x, float y) {
         return;
     }
     if (!texture_) {
-        const std::unique_ptr<SDL_Surface, SurfaceDeleter> surface(
+        const unique_ptr<SDL_Surface, SurfaceDeleter> surface(
             TTF_RenderText_Blended(font_, text_.c_str(), 0, color_));
         if (!surface) {
-            throw std::runtime_error(std::string("Failed to render text: ") + SDL_GetError());
+            throw runtime_error(string("Failed to render text: ") + SDL_GetError());
         }
         texture_.reset(SDL_CreateTextureFromSurface(&renderer, surface.get()));
         if (!texture_) {
-            throw std::runtime_error(std::string("Failed to create text texture: ") + SDL_GetError());
+            throw runtime_error(string("Failed to create text texture: ") + SDL_GetError());
         }
     }
     float w = 0.0F;

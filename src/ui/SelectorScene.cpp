@@ -10,13 +10,17 @@
 #include <optional>
 #include <string>
 
+using namespace std;
+using namespace wf::core;
+using namespace wf::infra;
+
 namespace wf::ui {
 
 namespace {
 
 constexpr const char* kFont = "fonts/arcade.ttf";
-constexpr float kScreenW = static_cast<float>(infra::SdlContext::kLogicalWidth);
-constexpr float kScreenH = static_cast<float>(infra::SdlContext::kLogicalHeight);
+constexpr float kScreenW = static_cast<float>(SdlContext::kLogicalWidth);
+constexpr float kScreenH = static_cast<float>(SdlContext::kLogicalHeight);
 
 // Mismo espacio de diseño que el menú: números del legado en píxeles de la imagen de fondo por uiScale.
 constexpr float kLogoScale = 0.1859F;
@@ -60,8 +64,8 @@ bool contains(const SDL_FRect& r, float x, float y) {
     return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
 }
 
-SDL_Color playerColor(core::Player player) {
-    return player == core::Player::One ? kPlayer1 : kPlayer2;
+SDL_Color playerColor(Player player) {
+    return player == Player::One ? kPlayer1 : kPlayer2;
 }
 
 void drawFrame(SDL_Renderer& renderer, const SDL_FRect& rect, SDL_Color color, float gap) {
@@ -80,8 +84,8 @@ SelectorScene::SelectorScene(SceneContext context)
       background_(context.textures.get("Fondo degradado.png")),
       logo_(context.textures.get("world fight titulo del juego.png")),
       uiScale_(kScreenW / textureWidth(*background_)),
-      play_{infra::TextLabel(context.fonts.get(kFont, kFontSize * uiScale_), "Jugar", kWhite), {}, 0.0F, 0.0F},
-      back_{infra::TextLabel(context.fonts.get(kFont, kFontSize * uiScale_), "Volver", kWhite), {}, 0.0F, 0.0F},
+      play_{TextLabel(context.fonts.get(kFont, kFontSize * uiScale_), "Jugar", kWhite), {}, 0.0F, 0.0F},
+      back_{TextLabel(context.fonts.get(kFont, kFontSize * uiScale_), "Volver", kWhite), {}, 0.0F, 0.0F},
       status1_(context.fonts.get(kFont, kStatusFontSize * uiScale_), "", kPlayer1Text),
       status2_(context.fonts.get(kFont, kStatusFontSize * uiScale_), "", kPlayer2Text) {
     const float s = uiScale_;
@@ -91,14 +95,14 @@ SelectorScene::SelectorScene(SceneContext context)
     SDL_GetTextureSize(logo_, &logoW, &logoH);
     logoRect_ = {kLogoX * s, kLogoY * s, logoW * kLogoScale * s, logoH * kLogoScale * s};
 
-    const auto entries = core::roster();
-    for (std::size_t i = 0; i < entries.size(); ++i) {
-        const core::CharacterId id = entries[i].id;
+    const auto entries = roster();
+    for (size_t i = 0; i < entries.size(); ++i) {
+        const CharacterId id = entries[i].id;
         const PortraitArt& art = portraitArt(id);
         const SDL_FRect source{static_cast<float>(art.cropX), static_cast<float>(art.cropY),
                                static_cast<float>(art.cropW), static_cast<float>(art.cropH)};
-        const SDL_FRect rect{kScreenW * kColumnX[i % core::kRosterColumns],
-                             kScreenH * kRowY[i / core::kRosterColumns], source.w * art.scaleX * s,
+        const SDL_FRect rect{kScreenW * kColumnX[i % kRosterColumns],
+                             kScreenH * kRowY[i / kRosterColumns], source.w * art.scaleX * s,
                              source.h * art.scaleY * s};
         portraits_.push_back(Portrait{id, context_.textures.get(art.texturePath), source, rect});
     }
@@ -117,12 +121,12 @@ SelectorScene::SelectorScene(SceneContext context)
 }
 
 void SelectorScene::refreshStatus() {
-    auto text = [this](core::Player player, const char* prefix) {
+    auto text = [this](Player player, const char* prefix) {
         const auto pick = selection_.pickOf(player);
-        return std::string(prefix) + (pick ? std::string(core::characterInfo(*pick).displayName) : "-");
+        return string(prefix) + (pick ? string(characterInfo(*pick).displayName) : "-");
     };
-    status1_.setText(text(core::Player::One, "Jugador 1: "));
-    status2_.setText(text(core::Player::Two, "Jugador 2: "));
+    status1_.setText(text(Player::One, "Jugador 1: "));
+    status2_.setText(text(Player::Two, "Jugador 2: "));
 }
 
 void SelectorScene::startFight() {
@@ -131,17 +135,16 @@ void SelectorScene::startFight() {
         return;
     }
     // El combate aún no está portado: se muestra el enfrentamiento en una escena provisional.
-    const std::string names = std::string(core::characterInfo(matchup->player1).displayName) + " vs " +
-                              std::string(core::characterInfo(matchup->player2).displayName);
-    context_.scenes.requestChange(std::make_unique<PlaceholderScene>(context_, "Combate", names));
+    const string names = string(characterInfo(matchup->player1).displayName) + " vs " +
+                         string(characterInfo(matchup->player2).displayName);
+    context_.scenes.requestChange(make_unique<PlaceholderScene>(context_, "Combate", names));
 }
 
 void SelectorScene::goBack() {
-    context_.scenes.requestChange(std::make_unique<MenuScene>(context_));
+    context_.scenes.requestChange(make_unique<MenuScene>(context_));
 }
 
 void SelectorScene::handleKey(SDL_Keycode key) {
-    using core::Player;
     switch (key) {
         case SDLK_A: selection_.move(Player::One, -1, 0); break;
         case SDLK_D: selection_.move(Player::One, 1, 0); break;
@@ -169,7 +172,7 @@ void SelectorScene::handleMouse(const SDL_MouseButtonEvent& button) {
     // El clic izquierdo elige para P1, el derecho para P2 (legado seleccion.cpp:220-290).
     for (const Portrait& portrait : portraits_) {
         if (contains(portrait.rect, button.x, button.y)) {
-            selection_.pick(left ? core::Player::One : core::Player::Two, portrait.id);
+            selection_.pick(left ? Player::One : Player::Two, portrait.id);
             refreshStatus();
             return;
         }
@@ -183,7 +186,7 @@ void SelectorScene::handleMouse(const SDL_MouseButtonEvent& button) {
 
 void SelectorScene::handleGamepad(const SDL_GamepadButtonEvent& button) {
     // Los pads sin slot de jugador se ignoran por completo, incluido el botón de volver.
-    const std::optional<core::Player> player = context_.gamepads.playerFor(button.which);
+    const optional<Player> player = context_.gamepads.playerFor(button.which);
     if (!player) {
         return;
     }
@@ -222,8 +225,8 @@ void SelectorScene::handleEvent(const SDL_Event& event) {
 void SelectorScene::update(double /*dt*/) {}
 
 void SelectorScene::drawPortrait(SDL_Renderer& renderer, const Portrait& portrait) const {
-    const bool p1 = selection_.pickOf(core::Player::One) == portrait.id;
-    const bool p2 = selection_.pickOf(core::Player::Two) == portrait.id;
+    const bool p1 = selection_.pickOf(Player::One) == portrait.id;
+    const bool p2 = selection_.pickOf(Player::Two) == portrait.id;
 
     // Tinte como en el selector legado; una elección espejo mezcla los colores de ambos jugadores.
     SDL_Color tint = kWhite;
@@ -244,10 +247,10 @@ void SelectorScene::drawPortrait(SDL_Renderer& renderer, const Portrait& portrai
 
     // Los marcos mantienen legibles a ambos jugadores incluso si eligen al mismo luchador.
     if (p2) {
-        drawFrame(renderer, portrait.rect, playerColor(core::Player::Two), 0.0F);
+        drawFrame(renderer, portrait.rect, playerColor(Player::Two), 0.0F);
     }
     if (p1) {
-        drawFrame(renderer, portrait.rect, playerColor(core::Player::One), p2 ? kFrameThickness : 0.0F);
+        drawFrame(renderer, portrait.rect, playerColor(Player::One), p2 ? kFrameThickness : 0.0F);
     }
 }
 

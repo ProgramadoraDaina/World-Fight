@@ -1,5 +1,8 @@
 #include "infra/GamepadManager.h"
 
+using namespace std;
+using namespace wf::core;
+
 namespace wf::infra {
 
 void GamepadManager::handleEvent(const SDL_Event& event) {
@@ -9,7 +12,7 @@ void GamepadManager::handleEvent(const SDL_Event& event) {
             return;
         }
         if (SDL_Gamepad* pad = SDL_OpenGamepad(id)) {
-            pads_.emplace(id, std::unique_ptr<SDL_Gamepad, GamepadDeleter>(pad));
+            pads_.emplace(id, unique_ptr<SDL_Gamepad, GamepadDeleter>(pad));
             slots_.connect(id);
         } else {
             SDL_Log("Could not open gamepad %u: %s", static_cast<unsigned>(id), SDL_GetError());
@@ -20,7 +23,7 @@ void GamepadManager::handleEvent(const SDL_Event& event) {
     }
 }
 
-std::optional<core::Player> GamepadManager::playerFor(SDL_JoystickID id) const {
+optional<Player> GamepadManager::playerFor(SDL_JoystickID id) const {
     return slots_.playerFor(id);
 }
 

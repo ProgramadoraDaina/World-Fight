@@ -1,3 +1,5 @@
 #include "TestHarness.h"
 
-int main() { return wf::test::runAllTests(); }
+using namespace wf::test;
+
+int main() { return runAllTests(); }

@@ -11,30 +11,34 @@
 #include <algorithm>
 #include <memory>
 
+using namespace std;
+using namespace wf::infra;
+using namespace wf::ui;
+
 namespace wf::app {
 
 Game::Game(GameOptions options)
-    : options_(options), sdl_(), textures_(sdl_.renderer(), infra::resolveAssetRoot()), fonts_(infra::resolveAssetRoot()) {
-    const ui::SceneContext context{textures_, fonts_, gamepads_, scenes_};
+    : options_(options), sdl_(), textures_(sdl_.renderer(), resolveAssetRoot()), fonts_(resolveAssetRoot()) {
+    const SceneContext context{textures_, fonts_, gamepads_, scenes_};
     if (options_.startScene == StartScene::Instructions) {
-        scenes_.requestChange(std::make_unique<ui::InstructionsScene>(context));
+        scenes_.requestChange(make_unique<InstructionsScene>(context));
     } else if (options_.startScene == StartScene::Selector) {
-        scenes_.requestChange(std::make_unique<ui::SelectorScene>(context));
+        scenes_.requestChange(make_unique<SelectorScene>(context));
     } else {
-        scenes_.requestChange(std::make_unique<ui::MenuScene>(context));
+        scenes_.requestChange(make_unique<MenuScene>(context));
     }
     scenes_.applyPendingChange();
 }
 
 int Game::run() {
-    std::uint64_t previousNs = SDL_GetTicksNS();
+    uint64_t previousNs = SDL_GetTicksNS();
     double accumulator = 0.0;
-    std::uint64_t frames = 0;
+    uint64_t frames = 0;
 
     while (!scenes_.quitRequested()) {
-        const std::uint64_t nowNs = SDL_GetTicksNS();
+        const uint64_t nowNs = SDL_GetTicksNS();
         const double frameSeconds =
-            std::min(static_cast<double>(nowNs - previousNs) / 1e9, kMaxFrameSeconds);
+            min(static_cast<double>(nowNs - previousNs) / 1e9, kMaxFrameSeconds);
         previousNs = nowNs;
         accumulator += frameSeconds;
 
@@ -46,14 +50,14 @@ int Game::run() {
                 scenes_.requestQuit();
             } else {
                 gamepads_.handleEvent(event);
-                if (ui::Scene* scene = scenes_.current()) {
+                if (Scene* scene = scenes_.current()) {
                     scene->handleEvent(event);
                 }
             }
         }
 
         while (accumulator >= kStepSeconds) {
-            if (ui::Scene* scene = scenes_.current()) {
+            if (Scene* scene = scenes_.current()) {
                 scene->update(kStepSeconds);
             }
             accumulator -= kStepSeconds;
@@ -62,11 +66,11 @@ int Game::run() {
         SDL_Renderer& renderer = sdl_.renderer();
         SDL_SetRenderDrawColor(&renderer, 0, 0, 0, 255);
         SDL_RenderClear(&renderer);
-        if (ui::Scene* scene = scenes_.current()) {
+        if (Scene* scene = scenes_.current()) {
             scene->render(renderer);
         }
         if (options_.screenshotPath && options_.maxFrames && frames + 1 >= *options_.maxFrames) {
-            infra::saveScreenshot(renderer, *options_.screenshotPath);
+            saveScreenshot(renderer, *options_.screenshotPath);
         }
         SDL_RenderPresent(&renderer);
 
@@ -74,7 +78,7 @@ int Game::run() {
 
         // Sin vsync el bucle giraría sin pausa; se limita a ~60 FPS.
         if (!sdl_.vsyncEnabled()) {
-            const std::uint64_t elapsedNs = SDL_GetTicksNS() - nowNs;
+            const uint64_t elapsedNs = SDL_GetTicksNS() - nowNs;
             if (elapsedNs < kFrameCapNs) {
                 SDL_DelayNS(kFrameCapNs - elapsedNs);
             }
