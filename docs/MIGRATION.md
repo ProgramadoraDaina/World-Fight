@@ -24,7 +24,7 @@ Living checklist for the migration of World Fight from the legacy SFML 2 code (r
 | 1 | Main menu | Done | `menu.*` |
 | 2 | Instructions | Done | `Instrucciones.*` |
 | 3 | Character selector + `core/` roster + first tests | Done | `seleccion.*` |
-| 4 | **Combat** | **In progress** (slice 1 `core/combat` committed; slice 2 sprites implemented, pending user check) | `Combate.*`, `jugador.cpp`, `Jugador.h`, `MaquinaDeEstados.*`, `BarraDeVida.*`, `Reloj.*`, `fondo_combate.*`, `box.*`, `RutasSprites.*`, `ParametroSprites.*`, `Objeto.*` |
+| 4 | **Combat** | **In progress** (slices 1-2 committed; slice 3 stage + camera implemented, pending user check) | `Combate.*`, `jugador.cpp`, `Jugador.h`, `MaquinaDeEstados.*`, `BarraDeVida.*`, `Reloj.*`, `fondo_combate.*`, `box.*`, `RutasSprites.*`, `ParametroSprites.*`, `Objeto.*` |
 | 5 | Leaderboard + win streaks | Pending | `Archivo.*`, `JugadorData.h`, `leaderboard.dat`, `rachas.dat` |
 | 6 | Delete legacy code, SFML folder and DLLs | Pending (after parity) | — |
 
@@ -42,9 +42,35 @@ Slice 2 decisions (faithful to the legacy):
 4. Victory: the winner stays in its Idle loop until the loser's MUERTE has fully played, then loops CELEBRANDO (`Combate.cpp:241-244`); core still sets Victory immediately.
 5. Camila's `Muerte/SpriteCMuerte2.png` is 831 px wide: every frame is drawn with a source rect of the character's base frame size, as SFML did without `resetRect`.
 
-Also: sprites face left in the art and are mirrored when facing right; vertical placement snaps the hurtbox base to `Fighter::y()` (a test checks sprite and `hurtbox()` line up); P1 is drawn before P2; no tint effects. The camera in `CombatScene` is provisional (fixed at the midpoint between fighters) until slice 3.
+Also: sprites face left in the art and are mirrored when facing right; vertical placement snaps the hurtbox base to `Fighter::y()` (a test checks sprite and `hurtbox()` line up); P1 is drawn before P2; no tint effects. (The provisional camera of slice 2 was replaced in slice 3.)
 
-Next: slice 3 (stage with parallax and camera).
+Next: slice 4 (HUD: life bars, clock, scores, round text, the legacy red "Fight!" label, pause).
+
+### Slice 3: stage, parallax and camera (implemented, not committed)
+
+Code: `ui/StageLayout` (SDL-free geometry + camera, tested in `tests/ui/StageLayoutTests.cpp`), `ui/CombatStage` (SDL drawing, P1/P2 indicators), wired in `CombatScene::render`. Textures copied to `assets/Stage/{Dojo,Bamboo}` (legacy `sprites/dojo/`); indicators reuse `assets/Fondo/P1.png|P2.png`.
+
+Legacy stage (`fondo_combate.cpp`, `Combate.cpp:396-445`), converted to 1280x720 (W = 1280, legacy px x 2/3):
+
+- Two stages, picked 50/50 per combat (`rand() % 100 < 50` -> dojo). The legacy never calls `srand`, and the first `rand()` of the process is 41 (checked with MSYS2; the old MSVCRT uses the same generator), so the legacy always showed the dojo. The port really picks at random (seeded) per `CombatScene`.
+- Layers (back): 0 sky/bamboo far (1.25 W x H, parallax factor 1.2), 1 cherry trees (0.8 W wide, y = 0.4 H) or bamboo mid (1.25 W x H), factor 0.7; 2 the dojo wall (1.35 W x 2 W/1024 scale) or bamboo near (1.25 W x H), factor 0; 3 floor tiles (`piso.png` x1.3 / `4.png` x1.7 vertical, one tile per 0.9 of its width, from x = -100 px); then black bands (`margenes_negros`, 1.5 stage width x H/4) above and below layer 2. In 720p only the bamboo bottom band shows (8.4 px at the bottom edge).
+- Layer x on stage = base + factor * camera centre; on screen it moves (factor - 1) * camera. Nothing animates by itself (no drifting clouds).
+- Front layers (drawn after the fighters and indicators, before the HUD): `luz.png` (dojo) or `5.png` twice (bamboo, at `width - w` and `width / 1.7 - w`), 0.6 W x 0.74 W / tex scale, fixed to the stage (factor 0), top at the layer 2 top.
+- Camera: no zoom, no vertical follow (centre y = H/2). Centre x = midpoint of the fighters, clamped so the view never leaves layer 2 (dojo: stage x in [-0.05 W, 1.30 W]; bamboo: [0, 1.25 W]). Fighters move in [0, 1.25 W]. The port uses `Fighter::x()` (the legacy used the centre of the current sprite bounds, which varies per animation frame).
+- Draw order: clear black, back layers, floor, black bands, ("Fight!" text), P1, P2, P1 indicator, P2 indicator, front layers, HUD. The port skips "Fight!" (HUD, slice 4). F1 debug boxes are drawn last.
+- Indicators: `P1.png`/`P2.png` at scale 0.3 and a 4 px margin, both x 2/3, centred on the hurtbox above its top edge.
+
+Decisions:
+
+1. `kGroundY` 640 -> **678**. Bamboo floor: 720 - 74 x 1.7 x 0.5 x 2/3 = 678.07 (exact). Dojo floor would be 732.5 (layer bottom 786.25 - 53.7), BELOW the 720 px screen (the legacy layer is taller than the screen and the floor math depends on W and the fixed tile px, so on 1080p the floor was off-screen too and fighters' feet were cut). One value for both stages; the dojo fighters stand on the brown floor band of the picture instead. Core tests did not hard-code 640 (they use `kGroundY`).
+2. Parallax factor 1.2 of layer 0 is ported as is: since the factor is > 1 the sky drifts on screen in the same direction as the camera (+0.2x) while the other layers move the opposite way. It looks like a tuning artefact but it is subtle and not a crash or visual error, so it was kept (one constant in `StageLayout.cpp`; change it to taste).
+3. Textures use linear filtering (like the fighters).
+
+Legacy bugs NOT ported (confirmed in `fondo_combate.cpp`):
+
+- Textures 2-4 and the front layer are loaded twice (`loadFromFile` called, then again inside the `if`); lines 119/120, 133/134, 150/151, 160/161, 183/184, 197/198. The port loads each once through `TextureCache`.
+- Bamboo layer 2 is positioned with `capasAtras[0].setPosition(...)` (line 143), so it stayed at (0, 0). The port centres it on the stage like the dojo layer, which is also (0, 0).
+- `setFondoCombate` never sets the position of the dojo layer 2 for bamboo and `Fondo_combate` has empty stub methods (`setCapa0..3`, `setSuelo`, declared `getCamara`/`margen_left/right` never defined or sized): not ported.
 
 ## Step 4: Combat (the big one)
 
@@ -64,7 +90,7 @@ Suggested slicing:
 
 1. **Done** `core/combat/`: fighter state machine, physics with `dt`, hitboxes, damage rules, round/match rules, all with tests. No SDL. Rules and numbers: [COMBAT_RULES.md](COMBAT_RULES.md) ("Decisions for the port").
 2. **Done (pending user check)** `ui/`: sprite animation and drawing per character.
-3. `ui/`: stage with parallax and camera.
+3. **Done (pending user check)** `ui/`: stage with parallax and camera.
 4. `ui/`: HUD (life bars, clock, round results), pause.
 5. Wire Selector → Combat → Leaderboard placeholder.
 

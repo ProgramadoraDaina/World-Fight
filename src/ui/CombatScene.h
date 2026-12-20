@@ -3,14 +3,16 @@
 #include "core/CharacterSelection.h"
 #include "core/combat/FighterInput.h"
 #include "core/combat/Match.h"
+#include "ui/CombatStage.h"
 #include "ui/FighterSprite.h"
 #include "ui/Scene.h"
 #include "ui/SceneContext.h"
 
 namespace wf::ui {
 
-// Escena de combate (slice 2, provisional): corre un core::Match y dibuja a los dos luchadores sobre
-// un fondo liso. Todavía no hay escenario, parallax, cámara real ni HUD (slices 3 y 4).
+// Escena de combate (slices 2 y 3): corre un core::Match y dibuja el escenario con parallax (uno de los
+// dos del legado, sorteado 50/50), la cámara que sigue a los luchadores, los luchadores y los
+// indicadores P1/P2. Todavía no hay HUD (slice 4).
 //   P1: WASD, F patada, Espacio puño   P2: flechas, K patada, I puño   (también gamepads)
 //   Enter / START confirman el cartel de fin de ronda; ESC / BACK vuelven al menú.
 //   F1 muestra u oculta las cajas de colisión (ayuda de desarrollo).
@@ -28,6 +30,7 @@ private:
     void drawBoxes(SDL_Renderer& renderer, double cameraX) const;
 
     SceneContext context_;
+    CombatStage stage_;
     core::Match match_;
     FighterSprite sprite1_;
     FighterSprite sprite2_;

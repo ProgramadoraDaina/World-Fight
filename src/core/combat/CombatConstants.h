@@ -15,8 +15,10 @@ inline constexpr double kLegacyToLogical = kLogicalHeight / 1080.0;
 
 // Escenario: x en [0, kStageWidth] (legado 1.25 * W). La cámara es asunto de ui.
 inline constexpr double kStageWidth = 1.25 * kLogicalWidth;
-// Línea de los pies. El slice del escenario puede desplazarla; core solo necesita un valor coherente.
-inline constexpr double kGroundY = 640.0;
+// Línea de los pies (base de la hurtbox). Es el suelo del escenario de bambú del legado convertido a
+// 720 p: H - 74 * 1.7 * 0.5 px = 678.07 (fondo_combate.cpp:178). El suelo del dojo daría 732.5, por debajo
+// del borde de la pantalla, así que se usa la misma línea para los dos escenarios (ver docs/MIGRATION.md).
+inline constexpr double kGroundY = 678.0;
 // Los luchadores no pueden alejarse más que esto (legado 0.97 * W).
 inline constexpr double kMaxFighterDistance = 0.97 * kLogicalWidth;
 inline constexpr double kSpawnPlayer1X = (kStageWidth / 5.0) * 1.52;

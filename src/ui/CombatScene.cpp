@@ -1,10 +1,7 @@
 #include "ui/CombatScene.h"
 
-#include "core/combat/CombatConstants.h"
-#include "infra/SdlContext.h"
 #include "ui/MenuScene.h"
 
-#include <algorithm>
 #include <cstdint>
 #include <memory>
 #include <random>
@@ -17,20 +14,10 @@ namespace wf::ui {
 
 namespace {
 
-constexpr double kScreenW = SdlContext::kLogicalWidth;
-
 // Cada fuente de azar (combate y presentación de cada luchador) recibe su propia semilla.
 uint32_t freshSeed() {
     static random_device device;
     return device();
-}
-
-// Cámara PROVISIONAL (hasta el slice del escenario): fija en el punto medio entre los luchadores,
-// sin salirse del escenario. Como los luchadores no pueden separarse más de 0.97 * ancho de pantalla,
-// siempre caben ambos.
-double provisionalCameraX(const Fighter& a, const Fighter& b) {
-    const double middle = (a.x() + b.x()) * 0.5;
-    return clamp(middle - kScreenW * 0.5, 0.0, kStageWidth - kScreenW);
 }
 
 HeldActions keyboardActions(Player player) {
@@ -63,6 +50,7 @@ SDL_FRect toScreen(const Rect& r, double cameraX) {
 
 CombatScene::CombatScene(SceneContext context, Matchup matchup)
     : context_(context),
+      stage_(context.textures, pickStage(makeSeededRandom(freshSeed()))),
       match_(matchup, makeSeededRandom(freshSeed())),
       sprite1_(context.textures, matchup.player1, makeSeededRandom(freshSeed())),
       sprite2_(context.textures, matchup.player2, makeSeededRandom(freshSeed())) {
@@ -140,17 +128,19 @@ void CombatScene::drawBoxes(SDL_Renderer& renderer, double cameraX) const {
 void CombatScene::render(SDL_Renderer& renderer) {
     const Fighter& p1 = match_.round().fighter(Player::One);
     const Fighter& p2 = match_.round().fighter(Player::Two);
-    const double cameraX = provisionalCameraX(p1, p2);
+    const double cameraX = stage_.cameraLeft(p1, p2);
 
-    // Fondo liso (el escenario real es el slice 3). Una línea tenue marca el suelo.
-    SDL_SetRenderDrawColor(&renderer, 40, 40, 48, 255);
-    SDL_RenderLine(&renderer, 0.0F, static_cast<float>(kGroundY), static_cast<float>(kScreenW),
-                   static_cast<float>(kGroundY));
+    // Orden del legado (Combate::Draw): capas traseras, luchadores (P1 primero y P2 encima),
+    // indicadores y capas delanteras. El "Fight!" y el HUD van en el slice 4.
+    stage_.drawBack(renderer, cameraX);
 
-    // P1 primero y P2 encima.
     sprite1_.draw(renderer, p1, cameraX);
     sprite2_.draw(renderer, p2, cameraX);
 
+    stage_.drawIndicators(renderer, p1, p2, cameraX);
+    stage_.drawFront(renderer, cameraX);
+
+    // Ayuda de desarrollo: las cajas se dibujan al final para verse sobre las capas delanteras.
     if (showBoxes_) {
         drawBoxes(renderer, cameraX);
     }
