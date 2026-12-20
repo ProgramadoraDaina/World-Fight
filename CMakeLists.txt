@@ -16,6 +16,12 @@ enable_testing()
 add_library(world_fight_core STATIC
     src/core/CharacterSelection.cpp
     src/core/PlayerSlots.cpp
+    src/core/combat/CharacterCombatData.cpp
+    src/core/combat/CombatResolution.cpp
+    src/core/combat/Fighter.cpp
+    src/core/combat/Match.cpp
+    src/core/combat/Random.cpp
+    src/core/combat/Round.cpp
     src/core/Roster.cpp
 )
 target_include_directories(world_fight_core PUBLIC src)
@@ -23,7 +29,10 @@ target_compile_options(world_fight_core PRIVATE -Wall -Wextra -Wpedantic)
 
 add_executable(world_fight_core_tests
     tests/core/CharacterSelectionTests.cpp
+    tests/core/FighterTests.cpp
+    tests/core/MatchTests.cpp
     tests/core/PlayerSlotsTests.cpp
+    tests/core/RoundTests.cpp
     tests/core/main.cpp
 )
 target_link_libraries(world_fight_core_tests PRIVATE world_fight_core)

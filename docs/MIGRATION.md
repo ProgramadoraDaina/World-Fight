@@ -24,9 +24,15 @@ Living checklist for the migration of World Fight from the legacy SFML 2 code (r
 | 1 | Main menu | Done | `menu.*` |
 | 2 | Instructions | Done | `Instrucciones.*` |
 | 3 | Character selector + `core/` roster + first tests | Done | `seleccion.*` |
-| 4 | **Combat** | **Next** | `Combate.*`, `jugador.cpp`, `Jugador.h`, `MaquinaDeEstados.*`, `BarraDeVida.*`, `Reloj.*`, `fondo_combate.*`, `box.*`, `RutasSprites.*`, `ParametroSprites.*`, `Objeto.*` |
+| 4 | **Combat** | **In progress** (slice 1 `core/combat` committed) | `Combate.*`, `jugador.cpp`, `Jugador.h`, `MaquinaDeEstados.*`, `BarraDeVida.*`, `Reloj.*`, `fondo_combate.*`, `box.*`, `RutasSprites.*`, `ParametroSprites.*`, `Objeto.*` |
 | 5 | Leaderboard + win streaks | Pending | `Archivo.*`, `JugadorData.h`, `leaderboard.dat`, `rachas.dat` |
 | 6 | Delete legacy code, SFML folder and DLLs | Pending (after parity) | — |
+
+## Resume here (2026-12-20)
+
+Combat slice 1 (`src/core/combat/` + 109 tests) is committed. Winning the tie-break round wins the match (user decision); Moon's punch fixed to 8 frames as in the legacy. Code comments are in Spanish (project convention); identifiers stay in English.
+
+Next: slice 2, sprite animation per character, and visual check of the `TODO(visual-check)` active frames.
 
 ## Step 4: Combat (the big one)
 
@@ -44,7 +50,7 @@ Features to preserve:
 
 Suggested slicing:
 
-1. `core/`: fighter state machine, physics with `dt`, hitboxes, damage rules, round/match rules, all with tests. No SDL.
+1. **Done** `core/combat/`: fighter state machine, physics with `dt`, hitboxes, damage rules, round/match rules, all with tests. No SDL. Rules and numbers: [COMBAT_RULES.md](COMBAT_RULES.md) ("Decisions for the port").
 2. `ui/`: sprite animation and drawing per character.
 3. `ui/`: stage with parallax and camera.
 4. `ui/`: HUD (life bars, clock, round results), pause.
