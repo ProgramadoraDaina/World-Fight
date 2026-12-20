@@ -33,6 +33,10 @@ struct AttackTiming {
 struct CharacterCombatData {
     BoxSpec hurtbox;     // donde se puede golpear al luchador
     BoxSpec hitbox;      // donde golpea un ataque activo (misma caja para puño y patada, como en legado)
+    // Rectángulo donde se dibuja el cuadro del sprite, relativo a los pies, con `forward` = 0 (el
+    // sprite se centra en x). Es la fuente única de la geometría del sprite: la hurtbox y la hitbox
+    // se derivan del mismo dato, así que ajustar los números legados en un solo lugar mueve todo.
+    BoxSpec sprite;
     double pushWidth;    // ancho del cuerpo para que los luchadores no se solapen (centrado en x)
     double pushHeight;
     AttackTiming punch;

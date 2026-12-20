@@ -42,6 +42,26 @@ if(MINGW)
 endif()
 add_test(NAME core COMMAND world_fight_core_tests)
 
+# Lógica de animación de ui sin SDL (tablas de cuadros y selección de pose), probada aparte de core.
+add_library(world_fight_ui_logic STATIC
+    src/ui/FighterAnimations.cpp
+)
+target_include_directories(world_fight_ui_logic PUBLIC src)
+target_link_libraries(world_fight_ui_logic PUBLIC world_fight_core)
+target_compile_options(world_fight_ui_logic PRIVATE -Wall -Wextra -Wpedantic)
+
+add_executable(world_fight_ui_tests
+    tests/ui/FighterAnimationsTests.cpp
+    tests/core/main.cpp
+)
+target_include_directories(world_fight_ui_tests PRIVATE tests/core)
+target_link_libraries(world_fight_ui_tests PRIVATE world_fight_ui_logic)
+target_compile_options(world_fight_ui_tests PRIVATE -Wall -Wextra -Wpedantic)
+if(MINGW)
+    target_link_options(world_fight_ui_tests PRIVATE -static-libgcc -static-libstdc++)
+endif()
+add_test(NAME ui COMMAND world_fight_ui_tests)
+
 add_executable(world_fight
     src/main.cpp
     src/app/Game.cpp
@@ -55,10 +75,13 @@ add_executable(world_fight
     src/infra/TextureCache.cpp
     src/ui/Backdrop.cpp
     src/ui/CharacterArt.cpp
+    src/ui/CombatScene.cpp
+    src/ui/FighterSprite.cpp
     src/ui/InstructionsScene.cpp
     src/ui/MenuScene.cpp
     src/ui/PlaceholderScene.cpp
     src/ui/SelectorScene.cpp
+    src/ui/SpriteSheetScene.cpp
 )
 
 target_include_directories(world_fight PRIVATE src)
@@ -75,6 +98,7 @@ endif()
 set_target_properties(world_fight PROPERTIES WIN32_EXECUTABLE "$<CONFIG:Release>")
 
 target_link_libraries(world_fight PRIVATE
+    world_fight_ui_logic
     world_fight_core
     SDL3::SDL3
     SDL3_image::SDL3_image

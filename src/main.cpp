@@ -39,10 +39,23 @@ int main(int argc, char* argv[]) {
                 options.startScene = StartScene::Instructions;
             } else if (name == "selector") {
                 options.startScene = StartScene::Selector;
+            } else if (name == "combat") {
+                options.startScene = StartScene::Combat;
+            } else if (name == "sprites") {
+                options.startScene = StartScene::Sprites;
             } else {
-                SDL_Log("--start-scene expects 'menu', 'instructions' or 'selector'");
+                SDL_Log("--start-scene expects 'menu', 'instructions', 'selector', 'combat' or 'sprites'");
                 return 1;
             }
+        } else if (strcmp(argv[i], "--dev-page") == 0) {
+            const string_view text = (i + 1 < argc) ? argv[++i] : string_view{};
+            int page = 0;
+            const auto [end, ec] = from_chars(text.data(), text.data() + text.size(), page);
+            if (text.empty() || ec != errc{} || end != text.data() + text.size() || page < 0) {
+                SDL_Log("Invalid --dev-page value (expected an integer >= 0)");
+                return 1;
+            }
+            options.devPage = page;
         }
     }
     if (options.screenshotPath && !options.maxFrames) {

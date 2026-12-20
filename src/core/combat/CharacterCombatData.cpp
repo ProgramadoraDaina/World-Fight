@@ -26,6 +26,7 @@ constexpr double kLegacyScaleY = 1.1;
 struct DerivedBoxes {
     BoxSpec hurtbox;
     BoxSpec hitbox;
+    BoxSpec sprite;
     double pushWidth;
     double pushHeight;
 };
@@ -42,6 +43,8 @@ constexpr DerivedBoxes derive(const LegacyParams& p) {
                  p.hurtHeight * k};
     d.hitbox = {spriteWidth * (0.5 - p.hitRatioX) * k, (hitCenterY - feetY) * k, p.hitWidth * k,
                 p.hitHeight * k};
+    // Cuadro del sprite: centrado en x; su borde superior está a feetY por encima de los pies.
+    d.sprite = {0.0, (spriteHeight * 0.5 - feetY) * k, spriteWidth * k, spriteHeight * k};
     d.pushWidth = p.hurtWidth * k;
     d.pushHeight = p.hurtHeight * k;
     return d;
@@ -59,7 +62,7 @@ constexpr DerivedBoxes kMoonBoxes = derive({384, 360, 1.0, 160, 320, 0.50, 0.50,
 // (los sprites miran a la izquierda). La cantidad de cuadros viene de RutasSprites.cpp.
 // TODO(visual-check): confirmar a ojo los cuadros activos cuando el slice de sprites los renderice.
 constexpr CharacterCombatData make(const DerivedBoxes& b, AttackTiming punch, AttackTiming kick) {
-    return {b.hurtbox, b.hitbox, b.pushWidth, b.pushHeight, punch, kick};
+    return {b.hurtbox, b.hitbox, b.sprite, b.pushWidth, b.pushHeight, punch, kick};
 }
 
 //                                                  cuadros, primero, último

@@ -29,10 +29,11 @@ Key decisions:
 - `SceneManager` only stores a *pending* scene; the swap happens at the end of the frame
   (`applyPendingChange`). This fixes the legacy use-after-free where a scene deleted itself
   from inside its own event handler.
-- Scenes receive a `ui::SceneContext` (references to `TextureCache`, `FontCache` and `SceneControl`) in their constructor, so they can load resources and create the next scene without including `app`. Current scenes: `MenuScene` (initial; keyboard, mouse and gamepad), `InstructionsScene` (how to play; ESC, the back button or gamepad B return to the menu), `SelectorScene` (character selection: P1 = WASD / left click / gamepad 1, P2 = arrows / right click / gamepad 2; Enter, Space or the Jugar button starts the fight once both picked), `PlaceholderScene` (stand-in for Leaderboard and, until combat is ported, for the fight screen, which shows the chosen matchup as subtitle; ESC returns to the menu).
+- Scenes receive a `ui::SceneContext` (references to `TextureCache`, `FontCache` and `SceneControl`) in their constructor, so they can load resources and create the next scene without including `app`. Current scenes: `MenuScene` (initial; keyboard, mouse and gamepad), `InstructionsScene` (how to play; ESC, the back button or gamepad B return to the menu), `SelectorScene` (character selection: P1 = WASD / left click / gamepad 1, P2 = arrows / right click / gamepad 2; Enter, Space or the Jugar button starts the fight once both picked), `CombatScene` (runs a `core::Match` for the chosen matchup and draws both fighters on a plain background; provisional fixed camera, no stage or HUD yet; P1 WASD/F/Space, P2 arrows/K/I, gamepads via `GamepadManager::heldActions`; ESC returns to the menu), `SpriteSheetScene` (dev only, see below) and `PlaceholderScene` (stand-in for Leaderboard; ESC returns to the menu).
+- Sprites: `ui/FighterAnimations` is SDL-free (per-character state -> PNG lists copied from the legacy `RutasSprites.cpp`, frame selection, per-fighter presentation state such as the held hit pose and the victory delay) and is unit-tested in `tests/ui`. `ui/FighterSprite` preloads the textures and draws; `FighterAnimations` also aligns the sprite with `core::Fighter::hurtbox()`.
 - `core` content so far: `Roster` (character ids, display names, grid columns) and `CharacterSelection` (the two players' picks; both may pick the same fighter, as in the legacy game). Asset paths and portrait crops are presentation data and live in `ui/CharacterArt`, never in `core`. The scene only turns input into calls on the model and draws it. `core/combat/` holds the fight rules: `Fighter` (state machine and physics, `update(dt, input)`), `CharacterCombatData` (boxes and attack timelines per character), `CombatResolution` (hit detection and pushbox separation), `Round` (clock, simultaneous hit resolution, KO/time-out result), `Match` (best of 3, round-over phase, score) and `FighterInput` (actions, no devices). Randomness is injected as `RandomSource`.
 - Text: `infra::FontCache` caches `TTF_Font` by (path, size); `infra::TextLabel` caches its rendered texture and only re-renders when text or color changes. `infra::GamepadManager` opens gamepads on hot-plug.
-- Dev options: `--screenshot <file.bmp> --smoke-frames N` saves the last rendered frame before exiting; `--start-scene <menu|instructions|selector>` starts directly in that scene.
+- Dev options: `--screenshot <file.bmp> --smoke-frames N` saves the last rendered frame before exiting; `--start-scene <menu|instructions|selector|combat|sprites>` starts directly in that scene (`combat` = Ryu vs Moon; `sprites` = dev sprite sheet with the punch/kick frames of one character, core active frames outlined and the boxes drawn; `--dev-page N` picks the character, or use left/right in the scene).
 - Logical presentation 1280x720 with letterbox: scenes use logical coordinates and scale to any window size.
 - Assets live in `assets/`; the build copies them next to the exe, and the game resolves them at runtime as `<exe dir>/assets` (`infra::resolveAssetRoot`). Set the env var `WF_ASSET_ROOT` to override the location during development.
 
@@ -44,6 +45,8 @@ Key decisions:
 cmake --build --preset debug
 ctest --preset debug          # or: ctest --test-dir build/debug --output-on-failure
 ```
+
+The SDL-free part of `ui` (`FighterAnimations`) has its own executable, `world_fight_ui_tests` (`tests/ui`, same harness), also registered with CTest.
 
 ## Strangler plan
 

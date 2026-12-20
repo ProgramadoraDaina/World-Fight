@@ -1,10 +1,13 @@
 #include "app/Game.h"
 
+#include "core/CharacterSelection.h"
 #include "infra/Screenshot.h"
+#include "ui/CombatScene.h"
 #include "ui/InstructionsScene.h"
 #include "ui/MenuScene.h"
 #include "ui/SceneContext.h"
 #include "ui/SelectorScene.h"
+#include "ui/SpriteSheetScene.h"
 
 #include <SDL3/SDL.h>
 
@@ -12,6 +15,7 @@
 #include <memory>
 
 using namespace std;
+using namespace wf::core;
 using namespace wf::infra;
 using namespace wf::ui;
 
@@ -24,6 +28,10 @@ Game::Game(GameOptions options)
         scenes_.requestChange(make_unique<InstructionsScene>(context));
     } else if (options_.startScene == StartScene::Selector) {
         scenes_.requestChange(make_unique<SelectorScene>(context));
+    } else if (options_.startScene == StartScene::Combat) {
+        scenes_.requestChange(make_unique<CombatScene>(context, Matchup{CharacterId::Ryu, CharacterId::Moon}));
+    } else if (options_.startScene == StartScene::Sprites) {
+        scenes_.requestChange(make_unique<SpriteSheetScene>(context, options_.devPage));
     } else {
         scenes_.requestChange(make_unique<MenuScene>(context));
     }

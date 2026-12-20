@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/PlayerSlots.h"
+#include "core/combat/FighterInput.h"
 
 #include <SDL3/SDL.h>
 
@@ -24,6 +25,10 @@ public:
 
     // El jugador que controla este pad, o nullopt para pads sin slot (o ids desconocidos).
     [[nodiscard]] std::optional<core::Player> playerFor(SDL_JoystickID id) const;
+
+    // Acciones de combate mantenidas ahora mismo en el pad de este jugador (todas en falso si no
+    // tiene pad). Cruceta o stick izquierdo mueven, salta y agachan; A = puño, X = patada.
+    [[nodiscard]] core::HeldActions heldActions(core::Player player) const;
 
 private:
     std::unordered_map<SDL_JoystickID, std::unique_ptr<SDL_Gamepad, GamepadDeleter>> pads_;

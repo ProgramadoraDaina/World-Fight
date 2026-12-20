@@ -24,7 +24,7 @@ Living checklist for the migration of World Fight from the legacy SFML 2 code (r
 | 1 | Main menu | Done | `menu.*` |
 | 2 | Instructions | Done | `Instrucciones.*` |
 | 3 | Character selector + `core/` roster + first tests | Done | `seleccion.*` |
-| 4 | **Combat** | **In progress** (slice 1 `core/combat` committed) | `Combate.*`, `jugador.cpp`, `Jugador.h`, `MaquinaDeEstados.*`, `BarraDeVida.*`, `Reloj.*`, `fondo_combate.*`, `box.*`, `RutasSprites.*`, `ParametroSprites.*`, `Objeto.*` |
+| 4 | **Combat** | **In progress** (slice 1 `core/combat` committed; slice 2 sprites implemented, pending user check) | `Combate.*`, `jugador.cpp`, `Jugador.h`, `MaquinaDeEstados.*`, `BarraDeVida.*`, `Reloj.*`, `fondo_combate.*`, `box.*`, `RutasSprites.*`, `ParametroSprites.*`, `Objeto.*` |
 | 5 | Leaderboard + win streaks | Pending | `Archivo.*`, `JugadorData.h`, `leaderboard.dat`, `rachas.dat` |
 | 6 | Delete legacy code, SFML folder and DLLs | Pending (after parity) | — |
 
@@ -32,7 +32,19 @@ Living checklist for the migration of World Fight from the legacy SFML 2 code (r
 
 Combat slice 1 (`src/core/combat/` + 109 tests) is committed. Winning the tie-break round wins the match (user decision); Moon's punch fixed to 8 frames as in the legacy. Code comments are in Spanish (project convention); identifiers stay in English.
 
-Next: slice 2, sprite animation per character, and visual check of the `TODO(visual-check)` active frames.
+Slice 2 (sprite animation and drawing, `src/ui/FighterAnimations|FighterSprite|CombatScene|SpriteSheetScene`) is implemented, not yet committed. Selector -> `CombatScene` is wired. Try it with `--start-scene combat` and check the active frames with `--start-scene sprites` (left/right changes character); then resolve the `TODO(visual-check)` in `CharacterCombatData.cpp`.
+
+Slice 2 decisions (faithful to the legacy):
+
+1. Hit pose: a random frame of the GOLPEADO list, picked when a hit lands and held for the whole stun (`jugador.cpp:626-658`). The randomness lives in the UI and is injectable.
+2. Shock loops the SHOKEADO list with no extra effect (Joseph's is a single frame).
+3. Knockout: MUERTE if the KO decides the match (`Match::result()->decidedByKnockOut`), otherwise CAYENDO (the legacy checked "winner already has 2 rounds", which does not exist for the new tie-break round: a tie-break KO shows MUERTE and the celebration). Both play once at 1/3 s per frame (what the legacy really showed) and hold the last frame.
+4. Victory: the winner stays in its Idle loop until the loser's MUERTE has fully played, then loops CELEBRANDO (`Combate.cpp:241-244`); core still sets Victory immediately.
+5. Camila's `Muerte/SpriteCMuerte2.png` is 831 px wide: every frame is drawn with a source rect of the character's base frame size, as SFML did without `resetRect`.
+
+Also: sprites face left in the art and are mirrored when facing right; vertical placement snaps the hurtbox base to `Fighter::y()` (a test checks sprite and `hurtbox()` line up); P1 is drawn before P2; no tint effects. The camera in `CombatScene` is provisional (fixed at the midpoint between fighters) until slice 3.
+
+Next: slice 3 (stage with parallax and camera).
 
 ## Step 4: Combat (the big one)
 
@@ -51,7 +63,7 @@ Features to preserve:
 Suggested slicing:
 
 1. **Done** `core/combat/`: fighter state machine, physics with `dt`, hitboxes, damage rules, round/match rules, all with tests. No SDL. Rules and numbers: [COMBAT_RULES.md](COMBAT_RULES.md) ("Decisions for the port").
-2. `ui/`: sprite animation and drawing per character.
+2. **Done (pending user check)** `ui/`: sprite animation and drawing per character.
 3. `ui/`: stage with parallax and camera.
 4. `ui/`: HUD (life bars, clock, round results), pause.
 5. Wire Selector → Combat → Leaderboard placeholder.
@@ -90,7 +102,7 @@ Legacy bugs to NOT port (found in the initial analysis):
 cmake --preset debug          # once
 cmake --build --preset debug  # after every change
 .\build\debug\world_fight.exe
-ctest --preset debug          # core tests
+ctest --preset debug          # core and ui-logic tests
 ```
 
 Requires MSYS2 UCRT64 with `cmake`, `ninja`, `sdl3`, `sdl3-image`, `sdl3-ttf` (see ARCHITECTURE.md).

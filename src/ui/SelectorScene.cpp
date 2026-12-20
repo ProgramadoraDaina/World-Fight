@@ -3,8 +3,8 @@
 #include "infra/SdlContext.h"
 #include "ui/Backdrop.h"
 #include "ui/CharacterArt.h"
+#include "ui/CombatScene.h"
 #include "ui/MenuScene.h"
-#include "ui/PlaceholderScene.h"
 
 #include <memory>
 #include <optional>
@@ -134,10 +134,7 @@ void SelectorScene::startFight() {
     if (!matchup) {
         return;
     }
-    // El combate aún no está portado: se muestra el enfrentamiento en una escena provisional.
-    const string names = string(characterInfo(matchup->player1).displayName) + " vs " +
-                         string(characterInfo(matchup->player2).displayName);
-    context_.scenes.requestChange(make_unique<PlaceholderScene>(context_, "Combate", names));
+    context_.scenes.requestChange(make_unique<CombatScene>(context_, *matchup));
 }
 
 void SelectorScene::goBack() {

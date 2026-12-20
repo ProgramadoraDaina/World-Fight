@@ -27,4 +27,25 @@ optional<Player> GamepadManager::playerFor(SDL_JoystickID id) const {
     return slots_.playerFor(id);
 }
 
+HeldActions GamepadManager::heldActions(Player player) const {
+    // Zona muerta del stick, sobre un rango de -32768..32767.
+    constexpr Sint16 kStickThreshold = 16000;
+    HeldActions held;
+    for (const auto& [id, pad] : pads_) {
+        if (slots_.playerFor(id) != player) {
+            continue;
+        }
+        const Sint16 stickX = SDL_GetGamepadAxis(pad.get(), SDL_GAMEPAD_AXIS_LEFTX);
+        const Sint16 stickY = SDL_GetGamepadAxis(pad.get(), SDL_GAMEPAD_AXIS_LEFTY);
+        held.left = SDL_GetGamepadButton(pad.get(), SDL_GAMEPAD_BUTTON_DPAD_LEFT) || stickX < -kStickThreshold;
+        held.right = SDL_GetGamepadButton(pad.get(), SDL_GAMEPAD_BUTTON_DPAD_RIGHT) || stickX > kStickThreshold;
+        held.jump = SDL_GetGamepadButton(pad.get(), SDL_GAMEPAD_BUTTON_DPAD_UP) || stickY < -kStickThreshold;
+        held.crouch = SDL_GetGamepadButton(pad.get(), SDL_GAMEPAD_BUTTON_DPAD_DOWN) || stickY > kStickThreshold;
+        held.punch = SDL_GetGamepadButton(pad.get(), SDL_GAMEPAD_BUTTON_SOUTH);
+        held.kick = SDL_GetGamepadButton(pad.get(), SDL_GAMEPAD_BUTTON_WEST);
+        break;
+    }
+    return held;
+}
+
 }  // namespace wf::infra

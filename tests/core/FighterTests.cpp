@@ -472,6 +472,26 @@ TEST(character_boxes_are_derived_from_legacy_sprite_data) {
     }
 }
 
+// El cuadro del sprite está centrado en x y la base de la hurtbox (los pies) queda dentro de él.
+TEST(character_sprite_box_contains_hurtbox_and_is_centered) {
+    const double k = kLegacyToLogical;
+    for (const CharacterInfo& info : roster()) {
+        const CharacterCombatData& d = combatData(info.id);
+        for (const int facing : {-1, 1}) {
+            const Rect hurt = worldRect(d.hurtbox, 640.0, 500.0, facing);
+            const Rect sprite = worldRect(d.sprite, 640.0, 500.0, facing);
+            CHECK(near(hurt.bottom(), 500.0, 1e-9));
+            CHECK(near(sprite.centerX(), 640.0, 1e-9));
+            CHECK(hurt.left >= sprite.left);
+            CHECK(hurt.right() <= sprite.right());
+            CHECK(hurt.top >= sprite.top);
+            CHECK(hurt.bottom() <= sprite.bottom());
+        }
+    }
+    CHECK(near(combatData(CharacterId::Ryu).sprite.width, 396.0 * k, 1e-9));
+    CHECK(near(combatData(CharacterId::Camila).sprite.width, 576.0 * 0.8 * k, 1e-9));
+}
+
 // ---- Orientación bloqueada durante un ataque ----
 
 namespace {

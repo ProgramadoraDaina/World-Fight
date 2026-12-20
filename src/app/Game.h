@@ -13,11 +13,14 @@
 
 namespace wf::app {
 
-enum class StartScene { Menu, Instructions, Selector };
+// Combat (Ryu vs Moon) y Sprites (hoja de sprites) son solo para desarrollo.
+enum class StartScene { Menu, Instructions, Selector, Combat, Sprites };
 
 struct GameOptions {
     // Solo desarrollo: escena mostrada al iniciar (--start-scene).
     StartScene startScene = StartScene::Menu;
+    // Solo desarrollo: página de la escena de sprites, índice del personaje (--dev-page).
+    int devPage = 0;
     // Si se define, el juego termina tras esta cantidad de cuadros renderizados (smoke tests).
     std::optional<std::uint64_t> maxFrames;
     // Solo desarrollo: con maxFrames, guarda el último cuadro como BMP antes de salir.
