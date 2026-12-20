@@ -91,6 +91,14 @@ struct PoseInput {
 // Segundos que tarda en reproducirse por completo la muerte (MUERTE) de un personaje.
 [[nodiscard]] double deathDuration(const FighterArt& art);
 
+// Segundos que tarda en reproducirse por completo la animación de KO: MUERTE si el KO define el
+// combate, CAYENDO en caso contrario.
+[[nodiscard]] double knockoutDuration(const FighterArt& art, bool knockoutDecidesMatch);
+
+// Verdadero si el luchador no está en KO o su animación de KO ya terminó. El legado mostraba el cartel
+// de fin de ronda recién cuando el perdedor quedaba "caído muerto" (Combate.cpp:287).
+[[nodiscard]] bool knockoutFinished(const core::Fighter& fighter, bool knockoutDecidesMatch);
+
 // Estado de presentación de un luchador: lo que el legado guardaba en el sprite y core no sabe.
 //  - Pose de golpe: cuadro al azar de GOLPEADO, fijo mientras dura el aturdimiento.
 //  - Victoria: el ganador se queda en Idle hasta que el rival terminó de caer y luego celebra.

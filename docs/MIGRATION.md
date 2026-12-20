@@ -24,7 +24,7 @@ Living checklist for the migration of World Fight from the legacy SFML 2 code (r
 | 1 | Main menu | Done | `menu.*` |
 | 2 | Instructions | Done | `Instrucciones.*` |
 | 3 | Character selector + `core/` roster + first tests | Done | `seleccion.*` |
-| 4 | **Combat** | **In progress** (slices 1-2 committed; slice 3 stage + camera implemented, pending user check) | `Combate.*`, `jugador.cpp`, `Jugador.h`, `MaquinaDeEstados.*`, `BarraDeVida.*`, `Reloj.*`, `fondo_combate.*`, `box.*`, `RutasSprites.*`, `ParametroSprites.*`, `Objeto.*` |
+| 4 | **Combat** | **In progress** (slices 1-3 committed; slice 4 HUD + pause implemented, pending user check) | `Combate.*`, `jugador.cpp`, `Jugador.h`, `MaquinaDeEstados.*`, `BarraDeVida.*`, `Reloj.*`, `fondo_combate.*`, `box.*`, `RutasSprites.*`, `ParametroSprites.*`, `Objeto.*` |
 | 5 | Leaderboard + win streaks | Pending | `Archivo.*`, `JugadorData.h`, `leaderboard.dat`, `rachas.dat` |
 | 6 | Delete legacy code, SFML folder and DLLs | Pending (after parity) | — |
 
@@ -44,7 +44,33 @@ Slice 2 decisions (faithful to the legacy):
 
 Also: sprites face left in the art and are mirrored when facing right; vertical placement snaps the hurtbox base to `Fighter::y()` (a test checks sprite and `hurtbox()` line up); P1 is drawn before P2; no tint effects. (The provisional camera of slice 2 was replaced in slice 3.)
 
-Next: slice 4 (HUD: life bars, clock, scores, round text, the legacy red "Fight!" label, pause).
+Next: slice 5 (wire Selector -> Combat -> Leaderboard; today Enter on the match-over screen goes back to the menu).
+
+### Slice 4: HUD and pause (implemented, not committed)
+
+Code: `ui/CombatHudLogic` (SDL-free layout and message logic, tested in `tests/ui/CombatHudLogicTests.cpp`), `ui/CombatHud` (SDL drawing with `TextureCache`, `FontCache` and cached `TextLabel`s), pause and messages wired in `CombatScene`; `ui/FighterAnimations` gained `knockoutDuration` / `knockoutFinished`. Dev flag `--stage dojo|bamboo` (next to `--start-scene`) forces the stage. No change in `core`.
+
+Legacy HUD (`BarraDeVida.cpp`, `Reloj.cpp`, `Combate.cpp:429-445,453-566`), converted to 1280x720 (W = 1280, legacy px x 2/3; the legacy view was as big as the desktop and every HUD element hangs from the camera centre, so on screen they are fixed):
+
+- Life bars: `no_health.png` (empty), `Barra de Vida Vacia.png` (frame), `Linea de Vida.png` (fill), all 128x16 drawn at scale 4.25 x 2.25 (362.7 x 24 px), in that order. Centred at W/2 -+ 0.275 W (P1 left, P2 right), top at 30 px (20). The fill shrinks by scaling the WHOLE texture horizontally (it is squeezed, not cropped), P1 anchored on its left edge and P2 on its right edge. P2 is not a mirrored image, only anchored on the other side.
+- Clock: `Kanit.ttf` 56 px, red (204,0,0), centred, top at y = 50 (33). Port shows `ceil(remaining)` as `mm:ss` (180 -> `03:00`; the legacy started at `02:59`), COMBAT_RULES #15.
+- Scores: `arcade.ttf` 40 px, gray (120,120,120), y = 70 (47); P1 right-aligned to W/2 - 0.1 W, P2 left-aligned from W/2 + 0.1 W. Cumulative points (hits + time bonus, `Match::score`). No round-win markers, no names, no portraits and no round counter in the legacy HUD (the round number only appears in the round banner), so none were added.
+- "Fight!": `arcade.ttf` 20 px, red, centred, y = 40 (27). The legacy drew it ALWAYS (no intro/countdown), right after the back layers and BEFORE the fighters. Decision: kept as is (permanent label, same draw order); it is partly covered by the clock, as in the legacy. Addition not in the legacy: in the tie-break round the label reads "Ronda de desempate!" so the player knows that round is decisive (one constant, `kHudTieBreakText`).
+- Round banner (`Combate.cpp:287-343`): when the round ends (KO: after the loser's fall/death animation finishes; time-out/draw: at once) a black 50 % veil covers the screen and a red `arcade.ttf` 47 px text is centred on the screen: `Jugador N Gano la ronda #R!` (note "Gano", capital G, no accent) or `Es un empate!` for a drawn round. Port: same strings and timing; the banner leaves by itself after 6 s or on Enter/START (core, COMBAT_RULES #2/#3) instead of the legacy "only Enter".
+- Match end (`Combate.cpp:483-555`): same veil, white `arcade.ttf` 47 px text centred: `Jugador N gano la batalla!` (lowercase "gano") or `Es un empate!`; above it a red (212,43,43) button (text width + 40 px by 80 px, centre at (H/2)/1.2 = y 300) with white 21 px `Presiona ENTER para guardar puntos`. Decision: for `MatchOutcome::BothLose` the text is `Es un empate!` and the save button is NOT shown (nothing to save, no leaderboard entry). Enter / START / click on the button still leave the scene (provisional: back to the menu until slice 5).
+- Pause (`Combate.cpp:172-186,204-217`): ESC toggles `menu_pausa` (it does NOT leave the combat). While paused: same 50 % veil and a centred red button 330x80 (220 x 53) with white 18 px `Regresar al Menu`; Enter or a click on the button returns to the menu. Nothing else (no title, no other options). Port: ESC / gamepad BACK toggle the pause, Enter / START (or a click on the button) return to the menu while paused. The match and the sprites do not tick while paused (nothing uses wall clock) and on resume the input trackers are re-primed so held keys do not leak into the first tick. ESC also works on the match-over screen, as in the legacy.
+- Draw order: back layers, "Fight!", P1, P2, indicators, front layers, clock, scores, bars, veil, banner / match text, pause button. F1 debug boxes are still last.
+
+Legacy bugs NOT ported (slice 4):
+
+- Round banner never expires (`m_clock.restart()` every frame, `Combate.cpp:223`): core auto-advances after 6 s.
+- Winner decided inside `Combate::Draw`, `PuntosDelGanador` uninitialized on a draw: core's `MatchResult`.
+- `leaderboardRect` is created 430x80 at world (0,0) with a transparent fill and a click on that area opens the leaderboard at any time (`Combate.cpp:63,155`, invisible hidden button in the top-left corner). Not ported: the save button only exists on the match-over screen.
+- Round clock restarted every frame / real-time pause (round time elapsed during pause): the pause stops the tick.
+- Life bar was only refreshed inside the "not paused and time left" block; the port reads the fighters' life every frame.
+- Text positioned by glyph bounds (`getLocalBounds`) in SFML; SDL_ttf labels are centred by their line box, so vertical centring of the banner can differ by a pixel or two.
+
+Not replicable / judgement calls: points shown include the core time bonus (10 pts/s, user decision) instead of the legacy 100 pts/s; the round number in the banner repeats on a replayed (drawn) round, because core keeps the number.
 
 ### Slice 3: stage, parallax and camera (implemented, not committed)
 
@@ -72,6 +98,8 @@ Legacy bugs NOT ported (confirmed in `fondo_combate.cpp`):
 - Bamboo layer 2 is positioned with `capasAtras[0].setPosition(...)` (line 143), so it stayed at (0, 0). The port centres it on the stage like the dojo layer, which is also (0, 0).
 - `setFondoCombate` never sets the position of the dojo layer 2 for bamboo and `Fondo_combate` has empty stub methods (`setCapa0..3`, `setSuelo`, declared `getCamara`/`margen_left/right` never defined or sized): not ported.
 
+Slice 4 notes: confirm (Enter/START/click) only counts while a message is visible, as in the legacy, so it cannot skip the loser's fall/death animation. On a double KO the round message waits for BOTH fighters to finish falling (the legacy waited for the first one). `--stage` only applies to `--start-scene combat`; the normal selector flow always picks at random.
+
 ## Step 4: Combat (the big one)
 
 Split it into several commits; do not port it in one go.
@@ -91,7 +119,7 @@ Suggested slicing:
 1. **Done** `core/combat/`: fighter state machine, physics with `dt`, hitboxes, damage rules, round/match rules, all with tests. No SDL. Rules and numbers: [COMBAT_RULES.md](COMBAT_RULES.md) ("Decisions for the port").
 2. **Done (pending user check)** `ui/`: sprite animation and drawing per character.
 3. **Done (pending user check)** `ui/`: stage with parallax and camera.
-4. `ui/`: HUD (life bars, clock, round results), pause.
+4. **Done (pending user check)** `ui/`: HUD (life bars, clock, round results), pause.
 5. Wire Selector → Combat → Leaderboard placeholder.
 
 Legacy bugs to NOT port (found in the initial analysis):

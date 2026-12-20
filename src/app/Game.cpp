@@ -29,7 +29,8 @@ Game::Game(GameOptions options)
     } else if (options_.startScene == StartScene::Selector) {
         scenes_.requestChange(make_unique<SelectorScene>(context));
     } else if (options_.startScene == StartScene::Combat) {
-        scenes_.requestChange(make_unique<CombatScene>(context, Matchup{CharacterId::Ryu, CharacterId::Moon}));
+        scenes_.requestChange(make_unique<CombatScene>(context, Matchup{CharacterId::Ryu, CharacterId::Moon},
+                                                       options_.forcedStage));
     } else if (options_.startScene == StartScene::Sprites) {
         scenes_.requestChange(make_unique<SpriteSheetScene>(context, options_.devPage));
     } else {

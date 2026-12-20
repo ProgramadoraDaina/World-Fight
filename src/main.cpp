@@ -12,6 +12,7 @@
 
 using namespace std;
 using namespace wf::app;
+using namespace wf::ui;
 
 int main(int argc, char* argv[]) {
     GameOptions options;
@@ -45,6 +46,16 @@ int main(int argc, char* argv[]) {
                 options.startScene = StartScene::Sprites;
             } else {
                 SDL_Log("--start-scene expects 'menu', 'instructions', 'selector', 'combat' or 'sprites'");
+                return 1;
+            }
+        } else if (strcmp(argv[i], "--stage") == 0) {
+            const string_view name = (i + 1 < argc) ? argv[++i] : string_view{};
+            if (name == "dojo") {
+                options.forcedStage = StageId::Dojo;
+            } else if (name == "bamboo") {
+                options.forcedStage = StageId::Bamboo;
+            } else {
+                SDL_Log("--stage expects 'dojo' or 'bamboo'");
                 return 1;
             }
         } else if (strcmp(argv[i], "--dev-page") == 0) {

@@ -164,6 +164,17 @@ double deathDuration(const FighterArt& art) {
     return static_cast<double>(art.clip(Clip::Death).size()) * kKnockoutFrameSeconds;
 }
 
+double knockoutDuration(const FighterArt& art, bool knockoutDecidesMatch) {
+    const Clip clip = knockoutDecidesMatch ? Clip::Death : Clip::Fall;
+    return static_cast<double>(art.clip(clip).size()) * kKnockoutFrameSeconds;
+}
+
+bool knockoutFinished(const Fighter& fighter, bool knockoutDecidesMatch) {
+    if (!fighter.isKnockedOut()) return true;
+    return fighter.stateTime() + kTimeEpsilon >=
+           knockoutDuration(fighterArt(fighter.character()), knockoutDecidesMatch);
+}
+
 SpriteFrame selectFrame(const FighterArt& art, const PoseInput& pose) {
     auto looping = [&](Clip clip, int frame) {
         return SpriteFrame{clip, loopIndex(frame, art.clip(clip).size())};

@@ -1,5 +1,6 @@
 #include "ui/CombatScene.h"
 
+#include "ui/FighterAnimations.h"
 #include "ui/MenuScene.h"
 
 #include <cstdint>
@@ -48,16 +49,32 @@ SDL_FRect toScreen(const Rect& r, double cameraX) {
 
 }  // namespace
 
-CombatScene::CombatScene(SceneContext context, Matchup matchup)
+CombatScene::CombatScene(SceneContext context, Matchup matchup, optional<StageId> forcedStage)
     : context_(context),
-      stage_(context.textures, pickStage(makeSeededRandom(freshSeed()))),
+      stage_(context.textures, forcedStage.value_or(pickStage(makeSeededRandom(freshSeed())))),
       match_(matchup, makeSeededRandom(freshSeed())),
       sprite1_(context.textures, matchup.player1, makeSeededRandom(freshSeed())),
-      sprite2_(context.textures, matchup.player2, makeSeededRandom(freshSeed())) {
+      sprite2_(context.textures, matchup.player2, makeSeededRandom(freshSeed())),
+      hud_(context.textures, context.fonts) {
+    primeInputs();
+}
+
+void CombatScene::primeInputs() {
     // Se ceban los trackers con lo que ya está apretado (p. ej. el Espacio o la A con que se
-    // confirmó en el selector), para que no cuente como pulsación en el primer tick.
+    // confirmó en el selector, o una tecla mantenida durante la pausa), para que no cuente como
+    // pulsación en el primer tick.
     (void)tracker1_.next(heldActions(Player::One));
     (void)tracker2_.next(heldActions(Player::Two));
+}
+
+void CombatScene::togglePause() {
+    paused_ = !paused_;
+    // Al pausar o reanudar se descarta cualquier confirmación pendiente y, al volver a jugar, se
+    // recuerda lo que está apretado para que no se filtre como flanco en el primer tick.
+    confirm_ = false;
+    if (!paused_) {
+        primeInputs();
+    }
 }
 
 HeldActions CombatScene::heldActions(Player player) const {
@@ -71,29 +88,67 @@ void CombatScene::goBack() {
     context_.scenes.requestChange(make_unique<MenuScene>(context_));
 }
 
+// Enter / START: en la pausa vuelven al menú; fuera de ella confirman los carteles.
 void CombatScene::handleEvent(const SDL_Event& event) {
+    const auto confirmPressed = [this] {
+        if (paused_) {
+            goBack();
+        } else {
+            confirm_ = true;
+        }
+    };
+
     if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat) {
         switch (event.key.key) {
-            case SDLK_ESCAPE: goBack(); break;
+            case SDLK_ESCAPE: togglePause(); break;
             case SDLK_RETURN:
-            case SDLK_KP_ENTER: confirm_ = true; break;
+            case SDLK_KP_ENTER: confirmPressed(); break;
             case SDLK_F1: showBoxes_ = !showBoxes_; break;
             default: break;
         }
     } else if (event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN &&
                context_.gamepads.playerFor(event.gbutton.which)) {
         if (event.gbutton.button == SDL_GAMEPAD_BUTTON_BACK) {
-            goBack();
+            togglePause();
         } else if (event.gbutton.button == SDL_GAMEPAD_BUTTON_START) {
-            confirm_ = true;
+            confirmPressed();
+        }
+    } else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT) {
+        const float x = event.button.x;
+        const float y = event.button.y;
+        if (paused_) {
+            if (hud_.pauseButtonContains(x, y)) goBack();
+        } else if (currentMessage().offersSaveScore && hud_.saveButtonContains(x, y)) {
+            confirm_ = true;  // mismo efecto que Enter en el cartel de fin de combate
         }
     }
 }
 
+HudMessage CombatScene::currentMessage() const {
+    const auto& result = match_.result();
+    const bool decidedByKnockOut = result && result->decidedByKnockOut;
+    const Fighter& p1 = match_.round().fighter(Player::One);
+    const Fighter& p2 = match_.round().fighter(Player::Two);
+    HudMessageInput input;
+    input.phase = match_.phase();
+    input.lastRound = match_.lastRoundResult();
+    input.result = result;
+    input.roundNumber = match_.roundNumber();
+    input.knockoutsFinished = knockoutFinished(p1, decidedByKnockOut) && knockoutFinished(p2, decidedByKnockOut);
+    return hudMessage(input);
+}
+
 void CombatScene::update(double dt) {
+    // Pausa: el combate no avanza (decisión 14 de COMBAT_RULES.md) ni se animan los luchadores.
+    if (paused_) {
+        return;
+    }
+
     const FighterInput input1 = tracker1_.next(heldActions(Player::One));
     const FighterInput input2 = tracker2_.next(heldActions(Player::Two));
-    const bool confirm = confirm_;
+    // Como en el legado, confirmar solo cuenta con un cartel a la vista: así un Enter durante la
+    // caída o la muerte del perdedor no se saltea la animación ni el cartel de la ronda.
+    const bool confirm = confirm_ && currentMessage().kind != HudMessageKind::None;
     confirm_ = false;
 
     // Provisional: al terminar el combate, confirmar vuelve al menú (el ranking llega en otro slice).
@@ -102,6 +157,9 @@ void CombatScene::update(double dt) {
         return;
     }
     match_.update(dt, input1, input2, confirm);
+    if (match_.phase() == MatchPhase::Fighting) {
+        tieBreakRound_ = match_.isTieBreakRound();
+    }
 
     const auto& result = match_.result();
     const bool decidedByKnockOut = result && result->decidedByKnockOut;
@@ -130,15 +188,26 @@ void CombatScene::render(SDL_Renderer& renderer) {
     const Fighter& p2 = match_.round().fighter(Player::Two);
     const double cameraX = stage_.cameraLeft(p1, p2);
 
-    // Orden del legado (Combate::Draw): capas traseras, luchadores (P1 primero y P2 encima),
-    // indicadores y capas delanteras. El "Fight!" y el HUD van en el slice 4.
+    // Orden del legado (Combate::Draw): capas traseras, "Fight!", luchadores (P1 primero y P2 encima),
+    // indicadores, capas delanteras y, al final, el HUD.
     stage_.drawBack(renderer, cameraX);
+    hud_.drawFightLabel(renderer, tieBreakRound_);
 
     sprite1_.draw(renderer, p1, cameraX);
     sprite2_.draw(renderer, p2, cameraX);
 
     stage_.drawIndicators(renderer, p1, p2, cameraX);
     stage_.drawFront(renderer, cameraX);
+
+    HudState hud;
+    hud.life1 = p1.life();
+    hud.life2 = p2.life();
+    hud.clockSeconds = match_.round().displaySeconds();
+    hud.score1 = match_.score(Player::One);
+    hud.score2 = match_.score(Player::Two);
+    hud.message = currentMessage();
+    hud.paused = paused_;
+    hud_.draw(renderer, hud);
 
     // Ayuda de desarrollo: las cajas se dibujan al final para verse sobre las capas delanteras.
     if (showBoxes_) {

@@ -6,6 +6,7 @@
 #include "infra/GamepadManager.h"
 #include "infra/SdlContext.h"
 #include "infra/TextureCache.h"
+#include "ui/StageLayout.h"
 
 #include <cstdint>
 #include <optional>
@@ -21,6 +22,8 @@ struct GameOptions {
     StartScene startScene = StartScene::Menu;
     // Solo desarrollo: página de la escena de sprites, índice del personaje (--dev-page).
     int devPage = 0;
+    // Solo desarrollo: fuerza el escenario de CombatScene (--stage dojo|bamboo). Por defecto se sortea.
+    std::optional<ui::StageId> forcedStage;
     // Si se define, el juego termina tras esta cantidad de cuadros renderizados (smoke tests).
     std::optional<std::uint64_t> maxFrames;
     // Solo desarrollo: con maxFrames, guarda el último cuadro como BMP antes de salir.

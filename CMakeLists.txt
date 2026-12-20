@@ -44,6 +44,7 @@ add_test(NAME core COMMAND world_fight_core_tests)
 
 # Lógica de animación de ui sin SDL (tablas de cuadros y selección de pose), probada aparte de core.
 add_library(world_fight_ui_logic STATIC
+    src/ui/CombatHudLogic.cpp
     src/ui/FighterAnimations.cpp
     src/ui/StageLayout.cpp
 )
@@ -52,6 +53,7 @@ target_link_libraries(world_fight_ui_logic PUBLIC world_fight_core)
 target_compile_options(world_fight_ui_logic PRIVATE -Wall -Wextra -Wpedantic)
 
 add_executable(world_fight_ui_tests
+    tests/ui/CombatHudLogicTests.cpp
     tests/ui/FighterAnimationsTests.cpp
     tests/ui/StageLayoutTests.cpp
     tests/core/main.cpp
@@ -77,6 +79,7 @@ add_executable(world_fight
     src/infra/TextureCache.cpp
     src/ui/Backdrop.cpp
     src/ui/CharacterArt.cpp
+    src/ui/CombatHud.cpp
     src/ui/CombatScene.cpp
     src/ui/CombatStage.cpp
     src/ui/FighterSprite.cpp
