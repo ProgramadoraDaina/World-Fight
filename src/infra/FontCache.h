@@ -14,14 +14,14 @@ struct FontDeleter {
     void operator()(TTF_Font* font) const noexcept { TTF_CloseFont(font); }
 };
 
-// Loads fonts once per (path, point size) and keeps them alive. Returned references stay
-// valid until the cache is destroyed. TTF_Init must have run (SdlContext does it), and the
-// cache must be destroyed before the SdlContext.
+// Carga las fuentes una vez por (ruta, tamaño en puntos) y las mantiene vivas. Las referencias
+// devueltas siguen siendo válidas hasta que se destruye la caché. TTF_Init debe haberse ejecutado
+// (lo hace SdlContext) y la caché debe destruirse antes que el SdlContext.
 class FontCache {
 public:
     explicit FontCache(std::filesystem::path assetRoot) : assetRoot_(std::move(assetRoot)) {}
 
-    // relativePath is relative to the asset root. Throws std::runtime_error on failure.
+    // relativePath es relativa a la raíz de assets. Lanza std::runtime_error si falla.
     TTF_Font& get(const std::string& relativePath, float pointSize);
 
 private:

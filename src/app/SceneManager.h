@@ -7,15 +7,15 @@
 
 namespace wf::app {
 
-// Owns the active scene. Scene changes are only requested, never applied immediately:
-// a scene can ask for a change from inside its own handleEvent/update without being
-// destroyed while still executing (the legacy Juego::SetFondo use-after-free).
+// Es dueño de la escena activa. Los cambios de escena solo se solicitan, nunca se aplican al instante:
+// una escena puede pedir un cambio desde su propio handleEvent/update sin ser
+// destruida mientras aún se ejecuta (el use-after-free de Juego::SetFondo en el legado).
 class SceneManager final : public ui::SceneControl {
 public:
-    // Only one change can be pending: if called several times in a frame, the last wins
-    // (earlier requests are discarded). A nullptr is ignored.
+    // Solo puede haber un cambio pendiente: si se llama varias veces en un cuadro, gana la última
+    // (las solicitudes anteriores se descartan). Un nullptr se ignora.
     void requestChange(std::unique_ptr<ui::Scene> next) override;
-    // Call at a safe point (end of frame) to swap in the pending scene, if any.
+    // Llamar en un punto seguro (fin del cuadro) para activar la escena pendiente, si la hay.
     void applyPendingChange();
 
     void requestQuit() noexcept override { quitRequested_ = true; }

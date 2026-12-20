@@ -4,9 +4,9 @@
 
 namespace wf::infra {
 
-// Directory holding the game assets: $WF_ASSET_ROOT if set (development override),
-// otherwise <executable dir>/assets. Throws std::runtime_error if it does not exist.
-// Requires SDL to be usable for SDL_GetBasePath (no SDL_Init needed).
+// Directorio con los assets del juego: $WF_ASSET_ROOT si está definida (override de desarrollo),
+// si no <directorio del ejecutable>/assets. Lanza std::runtime_error si no existe.
+// Requiere que SDL sea utilizable para SDL_GetBasePath (no hace falta SDL_Init).
 std::filesystem::path resolveAssetRoot();
 
 }  // namespace wf::infra

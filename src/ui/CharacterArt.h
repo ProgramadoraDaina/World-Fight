@@ -4,16 +4,16 @@
 
 namespace wf::ui {
 
-// How a fighter is shown on the selection screen. Lives in ui (not core): it is
-// presentation data tied to the asset files.
+// Cómo se muestra un luchador en la pantalla de selección. Vive en ui (no en core): es
+// información de presentación ligada a los archivos de assets.
 struct PortraitArt {
-    const char* texturePath;  // relative to the asset root
-    // Crop of the static pose, in texture pixels.
+    const char* texturePath;  // relativa a la raíz de assets
+    // Recorte de la pose estática, en píxeles de textura.
     int cropX;
     int cropY;
     int cropW;
     int cropH;
-    // Draw scale, multiplied by the screen/background scale (legacy values).
+    // Escala de dibujo, multiplicada por la escala de pantalla/fondo (valores del legado).
     float scaleX;
     float scaleY;
 };

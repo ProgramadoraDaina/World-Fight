@@ -23,7 +23,7 @@ std::size_t rosterIndex(CharacterId id) {
             return i;
         }
     }
-    return 0;  // unreachable for valid enum values
+    return 0;  // inalcanzable para valores válidos del enum
 }
 
 const CharacterInfo& characterInfo(CharacterId id) { return kRoster[rosterIndex(id)]; }

@@ -16,11 +16,11 @@ namespace wf::app {
 enum class StartScene { Menu, Instructions, Selector };
 
 struct GameOptions {
-    // Dev only: scene shown at startup (--start-scene).
+    // Solo desarrollo: escena mostrada al iniciar (--start-scene).
     StartScene startScene = StartScene::Menu;
-    // When set, the game exits after this many rendered frames (automated smoke tests).
+    // Si se define, el juego termina tras esta cantidad de cuadros renderizados (smoke tests).
     std::optional<std::uint64_t> maxFrames;
-    // Dev only: with maxFrames, saves the last rendered frame as a BMP before exiting.
+    // Solo desarrollo: con maxFrames, guarda el último cuadro como BMP antes de salir.
     std::optional<std::string> screenshotPath;
 };
 
@@ -28,16 +28,16 @@ class Game {
 public:
     explicit Game(GameOptions options = {});
 
-    // Runs until quit is requested. Returns the process exit code.
+    // Se ejecuta hasta que se pide salir. Devuelve el código de salida del proceso.
     int run();
 
 private:
     static constexpr double kStepSeconds = 1.0 / 60.0;
     static constexpr std::uint64_t kFrameCapNs = 1000000000ULL / 60;
-    static constexpr double kMaxFrameSeconds = 0.25;  // avoids the spiral of death
+    static constexpr double kMaxFrameSeconds = 0.25;  // evita la espiral de la muerte
 
     GameOptions options_;
-    infra::SdlContext sdl_;  // must be initialised before resolving assets (SDL_GetBasePath)
+    infra::SdlContext sdl_;  // debe inicializarse antes de resolver los assets (SDL_GetBasePath)
     infra::TextureCache textures_;
     infra::FontCache fonts_;
     infra::GamepadManager gamepads_;

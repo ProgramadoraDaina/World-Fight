@@ -40,7 +40,7 @@ int Game::run() {
 
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
-            // Map window pixel coordinates to logical (letterboxed) coordinates.
+            // Convierte las coordenadas en píxeles de la ventana a coordenadas lógicas (con letterbox).
             SDL_ConvertEventToRenderCoordinates(&sdl_.renderer(), &event);
             if (event.type == SDL_EVENT_QUIT) {
                 scenes_.requestQuit();
@@ -72,7 +72,7 @@ int Game::run() {
 
         scenes_.applyPendingChange();
 
-        // Without vsync the loop would spin; cap at ~60 FPS.
+        // Sin vsync el bucle giraría sin pausa; se limita a ~60 FPS.
         if (!sdl_.vsyncEnabled()) {
             const std::uint64_t elapsedNs = SDL_GetTicksNS() - nowNs;
             if (elapsedNs < kFrameCapNs) {

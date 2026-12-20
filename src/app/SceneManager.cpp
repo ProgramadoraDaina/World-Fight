@@ -6,7 +6,7 @@ namespace wf::app {
 
 void SceneManager::requestChange(std::unique_ptr<ui::Scene> next) {
     if (!next) {
-        return;  // a null scene would leave the game with nothing to run
+        return;  // una escena nula dejaría al juego sin nada que ejecutar
     }
     pending_ = std::move(next);
 }

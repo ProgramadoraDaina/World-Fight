@@ -14,8 +14,8 @@ struct RendererDeleter {
     void operator()(SDL_Renderer* renderer) const noexcept { SDL_DestroyRenderer(renderer); }
 };
 
-// RAII owner of the SDL, SDL_ttf state, the window and the renderer.
-// Throws std::runtime_error (with SDL_GetError()) if anything fails to initialise.
+// Dueño RAII del estado de SDL y SDL_ttf, la ventana y el renderer.
+// Lanza std::runtime_error (con SDL_GetError()) si algo falla al inicializarse.
 class SdlContext {
 public:
     static constexpr int kLogicalWidth = 1280;
@@ -30,12 +30,12 @@ public:
     SdlContext& operator=(SdlContext&&) = delete;
 
     [[nodiscard]] SDL_Renderer& renderer() const noexcept { return *renderer_; }
-    // False if the renderer could not enable vsync; the caller must cap the frame rate.
+    // Falso si el renderer no pudo activar vsync; quien llama debe limitar la tasa de cuadros.
     [[nodiscard]] bool vsyncEnabled() const noexcept { return vsyncEnabled_; }
     [[nodiscard]] SDL_Window& window() const noexcept { return *window_; }
 
 private:
-    // Declaration order matters: the renderer must be destroyed before the window.
+    // El orden de declaración importa: el renderer debe destruirse antes que la ventana.
     std::unique_ptr<SDL_Window, WindowDeleter> window_;
     std::unique_ptr<SDL_Renderer, RendererDeleter> renderer_;
     bool vsyncEnabled_ = false;

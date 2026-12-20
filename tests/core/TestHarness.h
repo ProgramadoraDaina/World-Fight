@@ -1,7 +1,7 @@
 #pragma once
 
-// Minimal assert-based harness: no external framework, no exceptions.
-// Usage: TEST(name) { CHECK(cond); CHECK_EQ(a, b); }  then call runAllTests() from main.
+// Arnés mínimo basado en aserciones: sin framework externo, sin excepciones.
+// Uso: TEST(name) { CHECK(cond); CHECK_EQ(a, b); }  y luego llamar a runAllTests() desde main.
 
 #include <cstdio>
 #include <functional>
@@ -31,7 +31,7 @@ struct Registrar {
     }
 };
 
-// Runs every registered case; returns the process exit code (0 = all passed).
+// Ejecuta cada caso registrado; devuelve el código de salida del proceso (0 = todos pasaron).
 inline int runAllTests() {
     int failedCases = 0;
     for (const Case& c : cases()) {

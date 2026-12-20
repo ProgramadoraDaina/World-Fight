@@ -13,18 +13,20 @@ struct Matchup {
     CharacterId player2;
 };
 
-// The two players' character picks. Like the legacy selector, both players may pick the
-// same character (mirror match) and either one may change their pick at any time.
+// Las elecciones de personaje de los dos jugadores. Como en el selector legado, ambos pueden
+// elegir el mismo personaje (combate espejo) y cualquiera puede cambiar su elección en todo
+// momento.
 class CharacterSelection {
 public:
     void pick(Player player, CharacterId id);
 
-    // Moves the pick one step on the roster grid (clamped at the edges). A player with no
-    // pick yet starts from the first character, so the first move also makes the first pick.
+    // Mueve la elección un paso en la grilla del plantel (limitada en los bordes). Un jugador sin
+    // elección aún parte del primer personaje, así que el primer movimiento también hace la
+    // primera elección.
     void move(Player player, int columnDelta, int rowDelta);
 
     [[nodiscard]] std::optional<CharacterId> pickOf(Player player) const;
-    // True once both players have a pick.
+    // Verdadero cuando ambos jugadores ya tienen una elección.
     [[nodiscard]] bool isReady() const;
     [[nodiscard]] std::optional<Matchup> matchup() const;
 

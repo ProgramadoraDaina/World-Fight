@@ -10,10 +10,11 @@
 
 namespace wf::ui {
 
-// Character selection. This scene only translates input into calls on
-// core::CharacterSelection and draws it.
-//   P1: WASD, left click or gamepad 1   P2: arrows, right click or gamepad 2
-//   Enter/Space/"Jugar"/gamepad A start the fight once both picked; ESC/"Volver"/gamepad B go back.
+// Selección de personaje. Esta escena solo traduce la entrada en llamadas a
+// core::CharacterSelection y la dibuja.
+//   P1: WASD, clic izquierdo o gamepad 1   P2: flechas, clic derecho o gamepad 2
+//   Enter/Espacio/"Jugar"/gamepad A inician el combate cuando ambos eligieron;
+//   ESC/"Volver"/gamepad B vuelven.
 class SelectorScene final : public Scene {
 public:
     explicit SelectorScene(SceneContext context);

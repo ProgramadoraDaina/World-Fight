@@ -10,17 +10,17 @@
 
 namespace wf::core {
 
-// Assigns input devices (gamepads) to player slots. Devices are opaque ids chosen by the
-// caller. A device keeps its slot until it disconnects, so one player leaving never changes
-// another player's assignment. Devices beyond the available slots wait in connection order
-// and receive the next slot that frees up.
+// Asigna dispositivos de entrada (gamepads) a los slots de jugador. Los dispositivos son ids
+// opacos elegidos por quien llama. Un dispositivo conserva su slot hasta desconectarse, así que
+// la salida de un jugador nunca cambia la asignación de otro. Los dispositivos que exceden los
+// slots disponibles esperan en orden de conexión y reciben el próximo slot que se libere.
 class PlayerSlots {
 public:
     using DeviceId = std::uint32_t;
 
-    // No-op if the device is already known. Takes the lowest free slot, otherwise waits.
+    // No hace nada si el dispositivo ya es conocido. Toma el slot libre más bajo; si no hay, espera.
     void connect(DeviceId id);
-    // No-op if the device is unknown. Frees its slot for the earliest waiting device.
+    // No hace nada si el dispositivo es desconocido. Libera su slot para el que espera hace más.
     void disconnect(DeviceId id);
 
     [[nodiscard]] std::optional<Player> playerFor(DeviceId id) const;
@@ -30,7 +30,7 @@ private:
 
     [[nodiscard]] bool isKnown(DeviceId id) const;
 
-    std::array<std::optional<DeviceId>, kSlotCount> slots_;  // index 0 = P1, 1 = P2
+    std::array<std::optional<DeviceId>, kSlotCount> slots_;  // índice 0 = P1, 1 = P2
     std::vector<DeviceId> waiting_;
 };
 

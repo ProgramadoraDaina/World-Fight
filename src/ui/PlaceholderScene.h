@@ -8,10 +8,10 @@
 
 namespace wf::ui {
 
-// Stand-in for a destination that is not ported yet. ESC goes back to the main menu.
+// Reemplazo de un destino que aún no está portado. ESC vuelve al menú principal.
 class PlaceholderScene final : public Scene {
 public:
-    // A non-empty subtitle is shown under the title (e.g. the chosen fighters).
+    // Un subtítulo no vacío se muestra bajo el título (p. ej. los luchadores elegidos).
     PlaceholderScene(SceneContext context, const std::string& title, const std::string& subtitle = "");
 
     void handleEvent(const SDL_Event& event) override;

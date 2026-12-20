@@ -7,8 +7,8 @@
 
 namespace wf::ui {
 
-// Shared services a scene needs to load resources and to create/request the next scene.
-// Holds references only; the owner (app::Game) outlives every scene.
+// Servicios compartidos que una escena necesita para cargar recursos y crear/solicitar la
+// siguiente escena. Solo guarda referencias; el dueño (app::Game) sobrevive a todas las escenas.
 struct SceneContext {
     infra::TextureCache& textures;
     infra::FontCache& fonts;

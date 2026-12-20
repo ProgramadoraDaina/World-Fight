@@ -4,7 +4,8 @@
 
 namespace wf::ui {
 
-// Draws the texture scaled to cover the whole logical screen (aspect kept, overflow cropped).
+// Dibuja la textura escalada para cubrir toda la pantalla lógica (se conserva la proporción y
+// se recorta el excedente).
 void drawCoverBackdrop(SDL_Renderer& renderer, SDL_Texture& texture);
 
 }  // namespace wf::ui

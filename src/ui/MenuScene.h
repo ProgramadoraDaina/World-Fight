@@ -8,7 +8,7 @@
 
 namespace wf::ui {
 
-// Main menu: three buttons (play, leaderboard, instructions). ESC quits.
+// Menú principal: tres botones (jugar, ranking, instrucciones). ESC sale.
 class MenuScene final : public Scene {
 public:
     explicit MenuScene(SceneContext context);

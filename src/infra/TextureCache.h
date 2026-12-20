@@ -14,14 +14,14 @@ struct TextureDeleter {
     void operator()(SDL_Texture* texture) const noexcept { SDL_DestroyTexture(texture); }
 };
 
-// Loads textures once and keeps them alive. Returned pointers are non-owning and stay
-// valid until the cache is destroyed.
+// Carga las texturas una sola vez y las mantiene vivas. Los punteros devueltos no son propietarios
+// y siguen siendo válidos hasta que se destruye la caché.
 class TextureCache {
 public:
     TextureCache(SDL_Renderer& renderer, std::filesystem::path assetRoot)
         : renderer_(renderer), assetRoot_(std::move(assetRoot)) {}
 
-    // relativePath is relative to the asset root. Throws std::runtime_error on failure.
+    // relativePath es relativa a la raíz de assets. Lanza std::runtime_error si falla.
     SDL_Texture* get(const std::string& relativePath);
 
 private:

@@ -20,7 +20,7 @@ void CharacterSelection::move(Player player, int columnDelta, int rowDelta) {
     const int column = std::clamp(index % columns + columnDelta, 0, columns - 1);
     const int row = std::clamp(index / columns + rowDelta, 0, rows - 1);
     const auto target = static_cast<std::size_t>(row * columns + column);
-    // A partially filled last row has no character in its empty cells: stay where we are.
+    // Una última fila incompleta no tiene personaje en sus celdas vacías: nos quedamos donde estamos.
     pick(player, roster()[target < total ? target : static_cast<std::size_t>(index)].id);
 }
 

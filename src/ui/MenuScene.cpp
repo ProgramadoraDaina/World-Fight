@@ -20,16 +20,16 @@ constexpr const char* kFont = "fonts/arcade.ttf";
 constexpr float kScreenW = static_cast<float>(infra::SdlContext::kLogicalWidth);
 constexpr float kScreenH = static_cast<float>(infra::SdlContext::kLogicalHeight);
 
-// The legacy menu laid everything out relative to the desktop width, using the background
-// image width as the design reference. These values are the legacy numbers in that space.
+// El menú legado ubicaba todo en relación con el ancho del escritorio, usando el ancho de la
+// imagen de fondo como referencia de diseño. Estos valores son los números del legado en ese espacio.
 constexpr float kLogoScale = 0.1859F;
 constexpr float kLogoX = 20.0F;
 constexpr float kLogoY = 10.0F;
 constexpr float kFontSize = 15.0F;
 constexpr float kMarginX = 30.0F;
 constexpr float kMarginY = 15.0F;
-constexpr float kButtonLeft = 0.07F;                  // fraction of the screen width
-constexpr float kButtonRows[] = {0.5F, 0.6F, 0.7F};  // fractions of the screen height
+constexpr float kButtonLeft = 0.07F;                  // fracción del ancho de pantalla
+constexpr float kButtonRows[] = {0.5F, 0.6F, 0.7F};  // fracciones del alto de pantalla
 
 constexpr SDL_Color kWhite{255, 255, 255, 255};
 constexpr SDL_Color kNormal{212, 43, 43, 255};
@@ -103,7 +103,7 @@ void MenuScene::activate(int index) {
         context_.scenes.requestChange(std::make_unique<SelectorScene>(context_));
         return;
     }
-    // The leaderboard is not ported yet.
+    // El ranking aún no está portado.
     context_.scenes.requestChange(std::make_unique<PlaceholderScene>(context_, title));
 }
 

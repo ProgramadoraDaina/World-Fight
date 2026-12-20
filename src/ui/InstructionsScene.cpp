@@ -16,8 +16,8 @@ constexpr const char* kFont = "fonts/arcade.ttf";
 constexpr float kScreenW = static_cast<float>(infra::SdlContext::kLogicalWidth);
 constexpr float kScreenH = static_cast<float>(infra::SdlContext::kLogicalHeight);
 
-// Like the legacy screen, every number below is expressed in background-image pixels and
-// multiplied by `scale_` (logical width / background width) at construction time.
+// Como en la pantalla legada, cada número de abajo se expresa en píxeles de la imagen de fondo y
+// se multiplica por `scale_` (ancho lógico / ancho del fondo) al construir.
 constexpr float kLogoScale = 0.1859F;
 constexpr float kLogoX = 20.0F;
 constexpr float kLogoY = 10.0F;
@@ -51,12 +51,12 @@ InstructionsScene::InstructionsScene(SceneContext context)
     SDL_GetTextureSize(logo_, &logoW, &logoH);
     logoRect_ = {kLogoX * s, kLogoY * s, logoW * kLogoScale * s, logoH * kLogoScale * s};
 
-    // Titles (right column header).
+    // Títulos (encabezado de la columna derecha).
     addLine(20.0F, "Como jugar", kScreenW - 330.0F * s, 25.0F * s);
     addLine(13.0F, "Movimientos", kScreenW - 305.0F * s, 50.0F * s);
     addLine(16.0F, "Jugador 1 | Jugador 2", kScreenW - 390.0F * s, 70.0F * s);
 
-    // Controls: every binding comes from the legacy Jugador constructor (jugador.cpp:30-46).
+    // Controles: cada asignación proviene del constructor de Jugador del legado (jugador.cpp:30-46).
     constexpr float kControlsX = 390.0F;
     const char* const controls[] = {
         "Moverse: A D | Izq Der",
@@ -71,16 +71,16 @@ InstructionsScene::InstructionsScene(SceneContext context)
         y += 20.0F;
     }
 
-    // Character selection (mouse), below the controls block.
+    // Selección de personaje (mouse), debajo del bloque de controles.
     addLine(9.0F, "Como seleccionar a los personajes (mouse)", 220.0F * s, 215.0F * s);
     addLine(11.0F, "Click izquierdo | Click derecho", 230.0F * s, 230.0F * s);
 
-    // Rules.
-    // (The legacy position collided with the mouse hint at 1280x720, so it sits below the button.)
+    // Reglas.
+    // (La posición del legado chocaba con la pista del mouse a 1280x720, así que va debajo del botón.)
     addLine(10.0F, "El primero en ganar 2 rounds gana el combate!", kScreenW - 600.0F * s,
             kScreenH - 45.0F * s);
 
-    // Back button.
+    // Botón de volver.
     buttonRect_ = {29.5F * s, kScreenH - 87.0F * s, 245.0F * s, 30.0F * s};
     buttonLabelX_ = buttonRect_.x + (buttonRect_.w - static_cast<float>(buttonLabel_.width())) * 0.5F;
     buttonLabelY_ = buttonRect_.y + (buttonRect_.h - static_cast<float>(buttonLabel_.height())) * 0.5F;

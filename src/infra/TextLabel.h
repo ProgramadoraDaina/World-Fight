@@ -10,9 +10,9 @@
 
 namespace wf::infra {
 
-// A piece of UTF-8 text. The size is measured when the text changes; the texture is
-// (re)rendered lazily on draw, only after the text or color changed.
-// The font must outlive the label (FontCache guarantees that).
+// Un fragmento de texto UTF-8. El tamaño se mide cuando cambia el texto; la textura se
+// (re)renderiza de forma diferida al dibujar, solo tras cambiar el texto o el color.
+// La fuente debe sobrevivir a la etiqueta (FontCache lo garantiza).
 class TextLabel {
 public:
     TextLabel(TTF_Font& font, std::string text, SDL_Color color = {255, 255, 255, 255});
@@ -23,7 +23,7 @@ public:
     [[nodiscard]] int width() const noexcept { return width_; }
     [[nodiscard]] int height() const noexcept { return height_; }
 
-    // Draws with the top-left corner at (x, y). Throws std::runtime_error if rendering fails.
+    // Dibuja con la esquina superior izquierda en (x, y). Lanza std::runtime_error si falla.
     void draw(SDL_Renderer& renderer, float x, float y);
 
 private:

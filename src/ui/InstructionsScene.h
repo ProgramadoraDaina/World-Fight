@@ -8,8 +8,8 @@
 
 namespace wf::ui {
 
-// How-to-play screen: controls per player, character selection and match rules.
-// ESC, the "go back" button (mouse) or the gamepad B/back button return to the main menu.
+// Pantalla de cómo jugar: controles por jugador, selección de personaje y reglas del combate.
+// ESC, el botón "go back" (mouse) o el botón B/atrás del gamepad vuelven al menú principal.
 class InstructionsScene final : public Scene {
 public:
     explicit InstructionsScene(SceneContext context);
@@ -33,7 +33,7 @@ private:
     SDL_Texture* logo_;
     SDL_FRect logoRect_{};
     SDL_FRect buttonRect_{};
-    float scale_;  // logical width / background width (legacy design space)
+    float scale_;  // ancho lógico / ancho del fondo (espacio de diseño del legado)
     std::vector<Line> lines_;
     infra::TextLabel buttonLabel_;
     float buttonLabelX_ = 0.0F;

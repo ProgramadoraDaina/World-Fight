@@ -2,7 +2,7 @@
 
 namespace wf::ui {
 
-// Values come from the legacy Selector constructor (seleccion.cpp:40-55 and 97-101).
+// Los valores provienen del constructor del Selector legado (seleccion.cpp:40-55 y 97-101).
 const PortraitArt& portraitArt(core::CharacterId id) {
     static constexpr PortraitArt kRyu{"ryu estatico.png", 55, 40, 425, 425, 0.23F, 0.23F};
     static constexpr PortraitArt kJoseph{"joseph.png", 12, 0, 140, 148, 0.65F, 0.65F};

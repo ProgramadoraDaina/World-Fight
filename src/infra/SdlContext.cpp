@@ -19,7 +19,7 @@ SdlContext::SdlContext() {
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
         fail("SDL_Init failed");
     }
-    // From here on the destructor is not run if the constructor throws, so clean up by hand.
+    // A partir de aquí el destructor no se ejecuta si el constructor lanza, así que se limpia a mano.
     try {
         if (!TTF_Init()) {
             fail("TTF_Init failed");

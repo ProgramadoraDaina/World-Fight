@@ -18,7 +18,7 @@ constexpr const char* kFont = "fonts/arcade.ttf";
 constexpr float kScreenW = static_cast<float>(infra::SdlContext::kLogicalWidth);
 constexpr float kScreenH = static_cast<float>(infra::SdlContext::kLogicalHeight);
 
-// Same design space as the menu: legacy numbers in background-image pixels times uiScale.
+// Mismo espacio de diseño que el menú: números del legado en píxeles de la imagen de fondo por uiScale.
 constexpr float kLogoScale = 0.1859F;
 constexpr float kLogoX = 20.0F;
 constexpr float kLogoY = 10.0F;
@@ -32,7 +32,7 @@ constexpr float kButtonH = 30.0F;
 constexpr float kStatusY1 = 300.0F;
 constexpr float kStatusY2 = 320.0F;
 
-// Portrait grid origin, as fractions of the screen (legacy seleccion.cpp:92-95).
+// Origen de la grilla de retratos, como fracciones de la pantalla (legado seleccion.cpp:92-95).
 constexpr float kColumnX[] = {0.47F, 0.65F};
 constexpr float kRowY[] = {0.20F, 0.50F};
 
@@ -41,11 +41,11 @@ constexpr float kFrameThickness = 4.0F;
 constexpr SDL_Color kWhite{255, 255, 255, 255};
 constexpr SDL_Color kButton{212, 43, 43, 255};
 constexpr SDL_Color kButtonDisabled{110, 60, 60, 255};
-// Player colors. The legacy code documented P1 = red and P2 = blue but applied them swapped
-// (seleccion.cpp:295-297); here the documented assignment is used everywhere.
+// Colores de los jugadores. El código legado documentaba P1 = rojo y P2 = azul pero los aplicaba
+// invertidos (seleccion.cpp:295-297); aquí se usa en todas partes la asignación documentada.
 constexpr SDL_Color kPlayer1{255, 0, 0, 200};
 constexpr SDL_Color kPlayer2{3, 74, 252, 200};
-// Brighter variants for text, readable on the dark background.
+// Variantes más brillantes para el texto, legibles sobre el fondo oscuro.
 constexpr SDL_Color kPlayer1Text{255, 90, 90, 255};
 constexpr SDL_Color kPlayer2Text{90, 150, 255, 255};
 
@@ -130,7 +130,7 @@ void SelectorScene::startFight() {
     if (!matchup) {
         return;
     }
-    // Combat is not ported yet: show the matchup on a placeholder.
+    // El combate aún no está portado: se muestra el enfrentamiento en una escena provisional.
     const std::string names = std::string(core::characterInfo(matchup->player1).displayName) + " vs " +
                               std::string(core::characterInfo(matchup->player2).displayName);
     context_.scenes.requestChange(std::make_unique<PlaceholderScene>(context_, "Combate", names));
@@ -166,7 +166,7 @@ void SelectorScene::handleMouse(const SDL_MouseButtonEvent& button) {
     if (!left && !right) {
         return;
     }
-    // Left click picks for P1, right click for P2 (legacy seleccion.cpp:220-290).
+    // El clic izquierdo elige para P1, el derecho para P2 (legado seleccion.cpp:220-290).
     for (const Portrait& portrait : portraits_) {
         if (contains(portrait.rect, button.x, button.y)) {
             selection_.pick(left ? core::Player::One : core::Player::Two, portrait.id);
@@ -182,7 +182,7 @@ void SelectorScene::handleMouse(const SDL_MouseButtonEvent& button) {
 }
 
 void SelectorScene::handleGamepad(const SDL_GamepadButtonEvent& button) {
-    // Pads without a player slot are ignored entirely, including the back button.
+    // Los pads sin slot de jugador se ignoran por completo, incluido el botón de volver.
     const std::optional<core::Player> player = context_.gamepads.playerFor(button.which);
     if (!player) {
         return;
@@ -194,7 +194,7 @@ void SelectorScene::handleGamepad(const SDL_GamepadButtonEvent& button) {
         case SDL_GAMEPAD_BUTTON_DPAD_UP: selection_.move(*player, 0, -1); break;
         case SDL_GAMEPAD_BUTTON_DPAD_DOWN: selection_.move(*player, 0, 1); break;
         case SDL_GAMEPAD_BUTTON_SOUTH:
-            // A picks the highlighted fighter; once the player has one, A starts the fight.
+            // A elige al luchador resaltado; cuando el jugador ya tiene uno, A inicia el combate.
             if (!selection_.pickOf(*player)) {
                 selection_.move(*player, 0, 0);
             } else {
@@ -225,7 +225,7 @@ void SelectorScene::drawPortrait(SDL_Renderer& renderer, const Portrait& portrai
     const bool p1 = selection_.pickOf(core::Player::One) == portrait.id;
     const bool p2 = selection_.pickOf(core::Player::Two) == portrait.id;
 
-    // Tint like the legacy selector; a mirror pick blends both player colors.
+    // Tinte como en el selector legado; una elección espejo mezcla los colores de ambos jugadores.
     SDL_Color tint = kWhite;
     Uint8 alpha = 255;
     if (p1 || p2) {
@@ -238,11 +238,11 @@ void SelectorScene::drawPortrait(SDL_Renderer& renderer, const Portrait& portrai
     SDL_SetTextureColorMod(portrait.texture, tint.r, tint.g, tint.b);
     SDL_SetTextureAlphaMod(portrait.texture, alpha);
     SDL_RenderTexture(&renderer, portrait.texture, &portrait.source, &portrait.rect);
-    // The texture is shared through the cache: restore it for other scenes.
+    // La textura se comparte mediante la caché: se restaura para las demás escenas.
     SDL_SetTextureColorMod(portrait.texture, 255, 255, 255);
     SDL_SetTextureAlphaMod(portrait.texture, 255);
 
-    // Frames keep both players readable even when they pick the same fighter.
+    // Los marcos mantienen legibles a ambos jugadores incluso si eligen al mismo luchador.
     if (p2) {
         drawFrame(renderer, portrait.rect, playerColor(core::Player::Two), 0.0F);
     }
