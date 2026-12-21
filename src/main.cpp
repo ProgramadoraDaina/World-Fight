@@ -44,8 +44,13 @@ int main(int argc, char* argv[]) {
                 options.startScene = StartScene::Combat;
             } else if (name == "sprites") {
                 options.startScene = StartScene::Sprites;
+            } else if (name == "leaderboard") {
+                options.startScene = StartScene::Leaderboard;
+            } else if (name == "leaderboard-save") {
+                options.startScene = StartScene::LeaderboardSave;
             } else {
-                SDL_Log("--start-scene expects 'menu', 'instructions', 'selector', 'combat' or 'sprites'");
+                SDL_Log("--start-scene expects 'menu', 'instructions', 'selector', 'combat', 'sprites', "
+                        "'leaderboard' or 'leaderboard-save'");
                 return 1;
             }
         } else if (strcmp(argv[i], "--stage") == 0) {

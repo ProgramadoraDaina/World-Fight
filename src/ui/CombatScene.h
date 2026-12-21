@@ -35,6 +35,7 @@ private:
     void primeInputs();
     void togglePause();
     void goBack();
+    void finishMatch();
     void drawBoxes(SDL_Renderer& renderer, double cameraX) const;
 
     SceneContext context_;
@@ -47,6 +48,7 @@ private:
     core::InputTracker tracker2_;
     bool confirm_ = false;  // flanco de "confirmar" recibido desde el último tick
     bool paused_ = false;
+    bool streaksRecorded_ = false;  // el resultado del combate ya se anotó en las rachas
     bool tieBreakRound_ = false;  // la ronda que se juega (o acaba de jugarse) es el desempate
     bool showBoxes_ = false;
 };

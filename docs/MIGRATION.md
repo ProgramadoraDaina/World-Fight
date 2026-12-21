@@ -25,7 +25,7 @@ Living checklist for the migration of World Fight from the legacy SFML 2 code (r
 | 2 | Instructions | Done | `Instrucciones.*` |
 | 3 | Character selector + `core/` roster + first tests | Done | `seleccion.*` |
 | 4 | **Combat** | **In progress** (slices 1-3 committed; slice 4 HUD + pause implemented, pending user check) | `Combate.*`, `jugador.cpp`, `Jugador.h`, `MaquinaDeEstados.*`, `BarraDeVida.*`, `Reloj.*`, `fondo_combate.*`, `box.*`, `RutasSprites.*`, `ParametroSprites.*`, `Objeto.*` |
-| 5 | Leaderboard + win streaks | Pending | `Archivo.*`, `JugadorData.h`, `leaderboard.dat`, `rachas.dat` |
+| 5 | Leaderboard + win streaks | **Implemented, not committed** (pending user check) | `Archivo.*`, `JugadorData.h`, `leaderboard.dat`, `rachas.dat` |
 | 6 | Delete legacy code, SFML folder and DLLs | Pending (after parity) | — |
 
 ## Resume here (2026-12-20)
@@ -44,7 +44,38 @@ Slice 2 decisions (faithful to the legacy):
 
 Also: sprites face left in the art and are mirrored when facing right; vertical placement snaps the hurtbox base to `Fighter::y()` (a test checks sprite and `hurtbox()` line up); P1 is drawn before P2; no tint effects. (The provisional camera of slice 2 was replaced in slice 3.)
 
-Next: slice 5 (wire Selector -> Combat -> Leaderboard; today Enter on the match-over screen goes back to the menu).
+Slice 5 (Selector -> Combat -> Leaderboard) is implemented, not yet committed: see "Slice 5" below. Combat slices 1-4 were play-tested by the user (2026-12-20).
+
+**Decided (2026-12-21):** win streaks are per slot (P1/P2), session only (in memory), `rachas.dat` is dropped, HUD/leaderboard shows "Racha actual: P1 N / P2 M". (Legacy `rachas.dat` was an append-only log never read back.)
+
+Leaderboard defaults (approved by the user 2026-12-21): points accumulate per name (legacy); `name;points;wins` format validated (skip bad lines, reject `;`, sort on load); names max 8 printable chars; save file in `saves/` next to the exe, outside `assets/` (the build copy would overwrite it), importing the current `leaderboard.dat` once; BothLose saves nothing, Enter goes to the menu and both streaks break; one scene with save/view modes; top 10 rows.
+
+**Next:** the user plays slice 5 in the real game (win a match, type a name with the keyboard, check the table, the streak line, BothLose and the menu entry), then fresh-context review and commit. After that: slice 6 (delete legacy code, SFML folder and DLLs; keep `assets/data/legacy_leaderboard.dat`, it is the import seed).
+
+### Slice 5: leaderboard and win streaks (implemented, not committed)
+
+Code: `core/Leaderboard` (entries, parse/serialize, accumulate, sort), `core/NameEditor` (name input filter), `core/WinStreaks` (per-slot session streaks), all SDL-free and tested in `tests/core/LeaderboardTests.cpp` (+18 tests, core suite is 127). `infra/LeaderboardStore` (file IO), `ui/LeaderboardScene` (save and view modes). `SceneContext` gained `leaderboards` and `streaks` (owned by `app::Game`). Dev flag `--start-scene leaderboard` (view mode) and `leaderboard-save` (save mode with a fake P1 winner, 4200 points).
+
+Flow: `CombatScene` match-over Enter / START / save button -> `LeaderboardScene` in save mode with the winner's points (`MatchResult::winnerScore`); `BothLose` -> menu, nothing saved. The main menu entry opens the same scene in view mode (the `PlaceholderScene` is no longer used by anything; the file is kept for now). Streaks are recorded once, when the match result is known (not when the name is saved, as in the legacy, so abandoning the name screen does not change them). Leaving a match through the pause menu does not touch the streaks (user decision 2026-12-21: abandoning is not a loss). Name entry is keyboard-only, as in the legacy; no on-screen letter picker for gamepads (user decision 2026-12-21: the game targets PC).
+
+Data:
+
+- File `saves/leaderboard.dat` next to the exe (`WF_SAVE_ROOT` overrides the directory for development, like `WF_ASSET_ROOT`), lines `name;points;wins`, LF on write, LF or CRLF on read (the legacy file is CRLF and has the same line format). Written to a temp file and renamed over the target. Read once when the scene opens, written only when a score is saved.
+- First run (no save file): imports `assets/data/legacy_leaderboard.dat` (a byte copy of the root `leaderboard.dat`, which stays untouched until slice 6) and writes it to `saves/`, so the import happens once. The legacy read the file from the working directory, which the new exe cannot rely on, hence the seed inside assets.
+- Load validation: lines with a missing field, non-numeric or negative numbers, an empty / blank / over-8-char name, non-printable characters or extra `;` are skipped; duplicate names are merged (points and wins summed); sorted by points, then wins, then file order (legacy bubble sort only used points).
+- Names: 1-8 printable ASCII chars, no `;` (non-ASCII bytes are dropped, as the legacy accepted only codes < 128); at least one non-space. Text comes from `SDL_EVENT_TEXT_INPUT` (`SDL_StartTextInput` while editing), BACKSPACE erases, Enter saves, ESC / button / gamepad B leave without saving. After saving, the name is locked, the hint turns into "Puntaje guardado" and Enter returns to the menu.
+- Points and wins: points accumulate per name, each save adds one win (legacy). Totals saturate at INT_MAX.
+
+Review fixes (2026-12-21): `LeaderboardStore::load()` imports the seed only when the save file does not exist; if it exists but cannot be read it returns an empty board and `save()` refuses to write (`readFailed()`), so the real file is never overwritten. `LeaderboardScene::trySave()` records into a copy, so a failed save keeps editing ("No se pudo guardar. Enter para reintentar") and a retry does not add the points twice. Text input is ignored until no key is held (a key held from combat and its auto-repeat no longer leak into the name). Names are trimmed in core (`trimName`, used by `record`, `parse` and `NameEditor::trimmed()`), so "Bob " and "Bob" are the same player. `startTextInput()` logs failures with `SDL_Log`. New `tests/infra/LeaderboardStoreTests.cpp` (ctest `infra`, 7 tests, temp directory; `forGame` moved to `LeaderboardStoreLocation.cpp` so the store has no SDL dependency); core suite is now 130.
+
+Legacy screen (`Archivo.cpp`) converted to 1280x720 (positions are fractions of the screen or multiples of `uiScale = W / background width`, same as the menu): logo like the menu; red button "Volver al menu" 230x30 x uiScale at (30, H - 80 x uiScale), white 14 pt; titles "Tabla de" (x 0.55 W, y 20) and "Clasificacion" (x 0.48 W, y 55) at 18; column headers NOMBRES / PUNTOS / VICTORIAS at x 0.45 / 0.61 / 0.75 W, y 80, size 10, with one row per player below (line step = header line height, top 10); save mode: prompt "Escribe el nombre del ganador" (8 at (30, 170)), typed name (22 at (40, 192)), hint "Presiona ENTER para guardar" (8, alpha 100, at (30, 220), only when something is typed). The streak line "Racha actual: P1 N / P2 M" replaces the legacy `rachas.dat` log at the same spot (x 0.45 W, y 0.55 H, size 8), pushed below the table if 10 rows reach it. Screenshot-checked with both dev scenes.
+
+Deviations / legacy bugs NOT ported:
+
+- "N puntos" was drawn at y = 485 x uiScale, off-screen at any resolution (legacy bug): shown under the hint (y 245).
+- Legacy headers read NOMBRE / PUNTOS / VICTORIAS when the table was empty and NOMBRES... otherwise (it rewrote them in a loop): always NOMBRES.
+- `stoi` crash on bad lines, `;` in names, `rachas.dat` re-read every frame per row, `ganadorID` uninitialized, an unlimited table, saving on scene destruction (also on ESC): all replaced as described above. The legacy also reset nothing on BothLose (no such outcome existed).
+- Not verified by hand: typing with a real keyboard (text input events cannot be injected from the screenshot flow); logic is covered by the `NameEditor` tests.
 
 ### Slice 4: HUD and pause (implemented, not committed)
 
@@ -120,7 +151,7 @@ Suggested slicing:
 2. **Done (pending user check)** `ui/`: sprite animation and drawing per character.
 3. **Done (pending user check)** `ui/`: stage with parallax and camera.
 4. **Done (pending user check)** `ui/`: HUD (life bars, clock, round results), pause.
-5. Wire Selector → Combat → Leaderboard placeholder.
+5. **Done (pending user check)** Wire Selector → Combat → Leaderboard (see "Slice 5").
 
 Legacy bugs to NOT port (found in the initial analysis):
 

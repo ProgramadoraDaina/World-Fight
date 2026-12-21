@@ -4,6 +4,7 @@
 #include "infra/Screenshot.h"
 #include "ui/CombatScene.h"
 #include "ui/InstructionsScene.h"
+#include "ui/LeaderboardScene.h"
 #include "ui/MenuScene.h"
 #include "ui/SceneContext.h"
 #include "ui/SelectorScene.h"
@@ -22,8 +23,9 @@ using namespace wf::ui;
 namespace wf::app {
 
 Game::Game(GameOptions options)
-    : options_(options), sdl_(), textures_(sdl_.renderer(), resolveAssetRoot()), fonts_(resolveAssetRoot()) {
-    const SceneContext context{textures_, fonts_, gamepads_, scenes_};
+    : options_(options), sdl_(), textures_(sdl_.renderer(), resolveAssetRoot()), fonts_(resolveAssetRoot()),
+      leaderboardStore_(LeaderboardStore::forGame(resolveAssetRoot())) {
+    const SceneContext context{textures_, fonts_, gamepads_, scenes_, leaderboardStore_, streaks_};
     if (options_.startScene == StartScene::Instructions) {
         scenes_.requestChange(make_unique<InstructionsScene>(context));
     } else if (options_.startScene == StartScene::Selector) {
@@ -31,6 +33,10 @@ Game::Game(GameOptions options)
     } else if (options_.startScene == StartScene::Combat) {
         scenes_.requestChange(make_unique<CombatScene>(context, Matchup{CharacterId::Ryu, CharacterId::Moon},
                                                        options_.forcedStage));
+    } else if (options_.startScene == StartScene::Leaderboard) {
+        scenes_.requestChange(make_unique<LeaderboardScene>(context));
+    } else if (options_.startScene == StartScene::LeaderboardSave) {
+        scenes_.requestChange(make_unique<LeaderboardScene>(context, LeaderboardSaveRequest{Player::One, 4200}));
     } else if (options_.startScene == StartScene::Sprites) {
         scenes_.requestChange(make_unique<SpriteSheetScene>(context, options_.devPage));
     } else {

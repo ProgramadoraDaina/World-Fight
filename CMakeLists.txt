@@ -15,7 +15,10 @@ enable_testing()
 # Pure game rules: standard library only, no SDL (see docs/ARCHITECTURE.md).
 add_library(world_fight_core STATIC
     src/core/CharacterSelection.cpp
+    src/core/Leaderboard.cpp
+    src/core/NameEditor.cpp
     src/core/PlayerSlots.cpp
+    src/core/WinStreaks.cpp
     src/core/combat/CharacterCombatData.cpp
     src/core/combat/CombatResolution.cpp
     src/core/combat/Fighter.cpp
@@ -30,6 +33,7 @@ target_compile_options(world_fight_core PRIVATE -Wall -Wextra -Wpedantic)
 add_executable(world_fight_core_tests
     tests/core/CharacterSelectionTests.cpp
     tests/core/FighterTests.cpp
+    tests/core/LeaderboardTests.cpp
     tests/core/MatchTests.cpp
     tests/core/PlayerSlotsTests.cpp
     tests/core/RoundTests.cpp
@@ -66,6 +70,26 @@ if(MINGW)
 endif()
 add_test(NAME ui COMMAND world_fight_ui_tests)
 
+# Archivo del ranking: solo std::filesystem + core (sin SDL), probado en un directorio temporal.
+add_library(world_fight_infra_store STATIC
+    src/infra/LeaderboardStore.cpp
+)
+target_include_directories(world_fight_infra_store PUBLIC src)
+target_link_libraries(world_fight_infra_store PUBLIC world_fight_core)
+target_compile_options(world_fight_infra_store PRIVATE -Wall -Wextra -Wpedantic)
+
+add_executable(world_fight_infra_tests
+    tests/infra/LeaderboardStoreTests.cpp
+    tests/core/main.cpp
+)
+target_include_directories(world_fight_infra_tests PRIVATE tests/core)
+target_link_libraries(world_fight_infra_tests PRIVATE world_fight_infra_store)
+target_compile_options(world_fight_infra_tests PRIVATE -Wall -Wextra -Wpedantic)
+if(MINGW)
+    target_link_options(world_fight_infra_tests PRIVATE -static-libgcc -static-libstdc++)
+endif()
+add_test(NAME infra COMMAND world_fight_infra_tests)
+
 add_executable(world_fight
     src/main.cpp
     src/app/Game.cpp
@@ -73,6 +97,7 @@ add_executable(world_fight
     src/infra/AssetRoot.cpp
     src/infra/FontCache.cpp
     src/infra/GamepadManager.cpp
+    src/infra/LeaderboardStoreLocation.cpp
     src/infra/Screenshot.cpp
     src/infra/TextLabel.cpp
     src/infra/SdlContext.cpp
@@ -84,6 +109,7 @@ add_executable(world_fight
     src/ui/CombatStage.cpp
     src/ui/FighterSprite.cpp
     src/ui/InstructionsScene.cpp
+    src/ui/LeaderboardScene.cpp
     src/ui/MenuScene.cpp
     src/ui/PlaceholderScene.cpp
     src/ui/SelectorScene.cpp
@@ -104,6 +130,7 @@ endif()
 set_target_properties(world_fight PROPERTIES WIN32_EXECUTABLE "$<CONFIG:Release>")
 
 target_link_libraries(world_fight PRIVATE
+    world_fight_infra_store
     world_fight_ui_logic
     world_fight_core
     SDL3::SDL3

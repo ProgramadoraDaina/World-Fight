@@ -3,7 +3,9 @@
 #include "app/SceneManager.h"
 #include "infra/AssetRoot.h"
 #include "infra/FontCache.h"
+#include "core/WinStreaks.h"
 #include "infra/GamepadManager.h"
+#include "infra/LeaderboardStore.h"
 #include "infra/SdlContext.h"
 #include "infra/TextureCache.h"
 #include "ui/StageLayout.h"
@@ -15,7 +17,8 @@
 namespace wf::app {
 
 // Combat (Ryu vs Moon) y Sprites (hoja de sprites) son solo para desarrollo.
-enum class StartScene { Menu, Instructions, Selector, Combat, Sprites };
+// Leaderboard abre el ranking en modo consulta; LeaderboardSave, en modo guardado con un ganador ficticio.
+enum class StartScene { Menu, Instructions, Selector, Combat, Sprites, Leaderboard, LeaderboardSave };
 
 struct GameOptions {
     // Solo desarrollo: escena mostrada al iniciar (--start-scene).
@@ -47,6 +50,8 @@ private:
     infra::TextureCache textures_;
     infra::FontCache fonts_;
     infra::GamepadManager gamepads_;
+    infra::LeaderboardStore leaderboardStore_;  // antes que scenes_: las escenas lo usan al destruirse
+    core::WinStreaks streaks_;
     SceneManager scenes_;
 };
 

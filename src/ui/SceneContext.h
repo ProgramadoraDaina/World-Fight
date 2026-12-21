@@ -1,7 +1,9 @@
 #pragma once
 
 #include "infra/FontCache.h"
+#include "core/WinStreaks.h"
 #include "infra/GamepadManager.h"
+#include "infra/LeaderboardStore.h"
 #include "infra/TextureCache.h"
 #include "ui/SceneControl.h"
 
@@ -14,6 +16,9 @@ struct SceneContext {
     infra::FontCache& fonts;
     const infra::GamepadManager& gamepads;
     SceneControl& scenes;
+    // Ranking en disco y rachas de la sesión: viven en app::Game, no en una escena.
+    infra::LeaderboardStore& leaderboards;
+    core::WinStreaks& streaks;
 };
 
 }  // namespace wf::ui

@@ -3,7 +3,7 @@
 #include "infra/SdlContext.h"
 #include "ui/Backdrop.h"
 #include "ui/InstructionsScene.h"
-#include "ui/PlaceholderScene.h"
+#include "ui/LeaderboardScene.h"
 #include "ui/SelectorScene.h"
 
 #include <algorithm>
@@ -90,14 +90,6 @@ void MenuScene::select(int index) {
 }
 
 void MenuScene::activate(int index) {
-    const string title = [&] {
-        switch (buttons_[static_cast<size_t>(index)].destination) {
-            case Destination::Play: return "Empezar a Jugar";
-            case Destination::Leaderboard: return "Tabla de clasificacion";
-            case Destination::Instructions: return "Como jugar / Instrucciones";
-        }
-        return "";
-    }();
     if (buttons_[static_cast<size_t>(index)].destination == Destination::Instructions) {
         context_.scenes.requestChange(make_unique<InstructionsScene>(context_));
         return;
@@ -106,8 +98,7 @@ void MenuScene::activate(int index) {
         context_.scenes.requestChange(make_unique<SelectorScene>(context_));
         return;
     }
-    // El ranking aún no está portado.
-    context_.scenes.requestChange(make_unique<PlaceholderScene>(context_, title));
+    context_.scenes.requestChange(make_unique<LeaderboardScene>(context_));
 }
 
 void MenuScene::handleEvent(const SDL_Event& event) {

@@ -1,6 +1,7 @@
 #include "ui/CombatScene.h"
 
 #include "ui/FighterAnimations.h"
+#include "ui/LeaderboardScene.h"
 #include "ui/MenuScene.h"
 
 #include <cstdint>
@@ -88,6 +89,18 @@ void CombatScene::goBack() {
     context_.scenes.requestChange(make_unique<MenuScene>(context_));
 }
 
+// Fin del combate (Enter / START / botón de guardar): con ganador se abre el ranking en modo guardado;
+// con BothLose (desempate también empatado) no hay nada que guardar y se vuelve al menú.
+void CombatScene::finishMatch() {
+    const auto& result = match_.result();
+    if (result && result->outcome == MatchOutcome::Winner && result->winner) {
+        context_.scenes.requestChange(
+            make_unique<LeaderboardScene>(context_, LeaderboardSaveRequest{*result->winner, result->winnerScore}));
+    } else {
+        goBack();
+    }
+}
+
 // Enter / START: en la pausa vuelven al menú; fuera de ella confirman los carteles.
 void CombatScene::handleEvent(const SDL_Event& event) {
     const auto confirmPressed = [this] {
@@ -151,12 +164,16 @@ void CombatScene::update(double dt) {
     const bool confirm = confirm_ && currentMessage().kind != HudMessageKind::None;
     confirm_ = false;
 
-    // Provisional: al terminar el combate, confirmar vuelve al menú (el ranking llega en otro slice).
     if (confirm && match_.phase() == MatchPhase::MatchOver) {
-        goBack();
+        finishMatch();
         return;
     }
     match_.update(dt, input1, input2, confirm);
+    // Las rachas se actualizan una sola vez, apenas se conoce el resultado final del combate.
+    if (match_.phase() == MatchPhase::MatchOver && !streaksRecorded_ && match_.result()) {
+        context_.streaks.record(*match_.result());
+        streaksRecorded_ = true;
+    }
     if (match_.phase() == MatchPhase::Fighting) {
         tieBreakRound_ = match_.isTieBreakRound();
     }
