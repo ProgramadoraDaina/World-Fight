@@ -1,10 +1,10 @@
 # SFML → SDL3 Migration Status
 
-Living checklist for the migration of World Fight from the legacy SFML 2 code (repo root) to the layered SDL3 code (`src/`). Update it at the end of every step.
+Record of the migration of World Fight from the legacy SFML 2 code to the layered SDL3 code (`src/`). The migration is complete: the legacy code was deleted and lives only in the git tag `legacy-final`.
 
 ## Strategy
 
-- **Strangler pattern**: the legacy game stays intact and playable from Code::Blocks (`World Fight.cbp`) until the new game reaches feature parity. Only then is the legacy code deleted, in a single commit.
+- **Strangler pattern**: the legacy game stayed intact until the new game reached feature parity, then it was deleted. To inspect or run the old code: `git checkout legacy-final` (a local tag on commit `ccf9cd5`; push it if you want it on the remote).
 - **Faithful port**: every legacy feature is preserved. Legacy bugs are NOT ported; each one is verified against the code and documented in the commit.
 - Branch: `refactor/sdl3-migration`. Architecture and layer rules: [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -24,17 +24,23 @@ Living checklist for the migration of World Fight from the legacy SFML 2 code (r
 | 1 | Main menu | Done | `menu.*` |
 | 2 | Instructions | Done | `Instrucciones.*` |
 | 3 | Character selector + `core/` roster + first tests | Done | `seleccion.*` |
-| 4 | **Combat** | **In progress** (slices 1-3 committed; slice 4 HUD + pause implemented, pending user check) | `Combate.*`, `jugador.cpp`, `Jugador.h`, `MaquinaDeEstados.*`, `BarraDeVida.*`, `Reloj.*`, `fondo_combate.*`, `box.*`, `RutasSprites.*`, `ParametroSprites.*`, `Objeto.*` |
-| 5 | Leaderboard + win streaks | **Implemented, not committed** (pending user check) | `Archivo.*`, `JugadorData.h`, `leaderboard.dat`, `rachas.dat` |
-| 6 | Delete legacy code, SFML folder and DLLs | Pending (after parity) | — |
+| 4 | Combat | Done | `Combate.*`, `jugador.cpp`, `Jugador.h`, `MaquinaDeEstados.*`, `BarraDeVida.*`, `Reloj.*`, `fondo_combate.*`, `box.*`, `RutasSprites.*`, `ParametroSprites.*`, `Objeto.*` |
+| 5 | Leaderboard + win streaks | Done | `Archivo.*`, `JugadorData.h`, `leaderboard.dat`, `rachas.dat` |
+| 6 | Delete legacy code, SFML folder and DLLs | Done (legacy kept in tag `legacy-final`) | — |
 
-## Resume here (2026-12-20)
+## Resume here (2026-12-21)
 
-Combat slice 1 (`src/core/combat/` + 109 tests) is committed. Winning the tie-break round wins the match (user decision); Moon's punch fixed to 8 frames as in the legacy. Code comments are in Spanish (project convention); identifiers stay in English.
+Feature parity reached and the legacy code is deleted (tag `legacy-final`, commit `ccf9cd5`). The deletion is staged but not committed yet. Removed: the SFML 2 sources and headers in the repo root, the bundled `SFML/` folder, the SFML/OpenAL DLLs, `World Fight.cbp`, the root `leaderboard.dat` / `rachas.dat` and `src/ui/PlaceholderScene.*`. `assets/data/legacy_leaderboard.dat` (byte-identical to the old root `leaderboard.dat`) stays as the import seed.
 
-Slice 2 (sprite animation and drawing, `src/ui/FighterAnimations|FighterSprite|CombatScene|SpriteSheetScene`) is implemented, not yet committed. Selector -> `CombatScene` is wired. Try it with `--start-scene combat` and check the active frames with `--start-scene sprites` (left/right changes character); then resolve the `TODO(visual-check)` in `CharacterCombatData.cpp`.
+**Next:** the user decides improvements and new features. Pending known feature idea: **Haduken** special move (never implemented in the legacy, which only advertised it on the instructions screen).
 
-Slice 2 decisions (faithful to the legacy):
+Leftovers kept on purpose (user decides): the root `sprites/` folder (raw legacy art, only referenced by the deleted `fondo_combate.cpp`; the game uses the copies in `assets/`), the root file `cosas para hacer` (old TODO list), the empty gitlink `World-Fight-C--` (no `.gitmodules`), and assets under `assets/` that only the legacy used.
+
+Historical notes of the porting slices follow. File names such as `Combate.cpp` or `jugador.cpp` refer to the legacy sources, now only available in the tag.
+
+### Slice 2 notes: sprites (committed)
+
+Decisions (faithful to the legacy):
 
 1. Hit pose: a random frame of the GOLPEADO list, picked when a hit lands and held for the whole stun (`jugador.cpp:626-658`). The randomness lives in the UI and is injectable.
 2. Shock loops the SHOKEADO list with no extra effect (Joseph's is a single frame).
@@ -42,26 +48,22 @@ Slice 2 decisions (faithful to the legacy):
 4. Victory: the winner stays in its Idle loop until the loser's MUERTE has fully played, then loops CELEBRANDO (`Combate.cpp:241-244`); core still sets Victory immediately.
 5. Camila's `Muerte/SpriteCMuerte2.png` is 831 px wide: every frame is drawn with a source rect of the character's base frame size, as SFML did without `resetRect`.
 
-Also: sprites face left in the art and are mirrored when facing right; vertical placement snaps the hurtbox base to `Fighter::y()` (a test checks sprite and `hurtbox()` line up); P1 is drawn before P2; no tint effects. (The provisional camera of slice 2 was replaced in slice 3.)
-
-Slice 5 (Selector -> Combat -> Leaderboard) is implemented, not yet committed: see "Slice 5" below. Combat slices 1-4 were play-tested by the user (2026-12-20).
+Also: sprites face left in the art and are mirrored when facing right; vertical placement snaps the hurtbox base to `Fighter::y()` (a test checks sprite and `hurtbox()` line up); P1 is drawn before P2; no tint effects. Winning the tie-break round wins the match (user decision); Moon's punch is fixed to 8 frames as in the legacy.
 
 **Decided (2026-12-21):** win streaks are per slot (P1/P2), session only (in memory), `rachas.dat` is dropped, HUD/leaderboard shows "Racha actual: P1 N / P2 M". (Legacy `rachas.dat` was an append-only log never read back.)
 
-Leaderboard defaults (approved by the user 2026-12-21): points accumulate per name (legacy); `name;points;wins` format validated (skip bad lines, reject `;`, sort on load); names max 8 printable chars; save file in `saves/` next to the exe, outside `assets/` (the build copy would overwrite it), importing the current `leaderboard.dat` once; BothLose saves nothing, Enter goes to the menu and both streaks break; one scene with save/view modes; top 10 rows.
+Leaderboard defaults (approved by the user 2026-12-21): points accumulate per name (legacy); `name;points;wins` format validated (skip bad lines, reject `;`, sort on load); names max 8 printable chars; save file in `saves/` next to the exe, outside `assets/` (the build copy would overwrite it), importing the legacy leaderboard once; BothLose saves nothing, Enter goes to the menu and both streaks break; one scene with save/view modes; top 10 rows.
 
-**Next:** the user plays slice 5 in the real game (win a match, type a name with the keyboard, check the table, the streak line, BothLose and the menu entry), then fresh-context review and commit. After that: slice 6 (delete legacy code, SFML folder and DLLs; keep `assets/data/legacy_leaderboard.dat`, it is the import seed).
-
-### Slice 5: leaderboard and win streaks (implemented, not committed)
+### Slice 5: leaderboard and win streaks
 
 Code: `core/Leaderboard` (entries, parse/serialize, accumulate, sort), `core/NameEditor` (name input filter), `core/WinStreaks` (per-slot session streaks), all SDL-free and tested in `tests/core/LeaderboardTests.cpp` (+18 tests, core suite is 127). `infra/LeaderboardStore` (file IO), `ui/LeaderboardScene` (save and view modes). `SceneContext` gained `leaderboards` and `streaks` (owned by `app::Game`). Dev flag `--start-scene leaderboard` (view mode) and `leaderboard-save` (save mode with a fake P1 winner, 4200 points).
 
-Flow: `CombatScene` match-over Enter / START / save button -> `LeaderboardScene` in save mode with the winner's points (`MatchResult::winnerScore`); `BothLose` -> menu, nothing saved. The main menu entry opens the same scene in view mode (the `PlaceholderScene` is no longer used by anything; the file is kept for now). Streaks are recorded once, when the match result is known (not when the name is saved, as in the legacy, so abandoning the name screen does not change them). Leaving a match through the pause menu does not touch the streaks (user decision 2026-12-21: abandoning is not a loss). Name entry is keyboard-only, as in the legacy; no on-screen letter picker for gamepads (user decision 2026-12-21: the game targets PC).
+Flow: `CombatScene` match-over Enter / START / save button -> `LeaderboardScene` in save mode with the winner's points (`MatchResult::winnerScore`); `BothLose` -> menu, nothing saved. The main menu entry opens the same scene in view mode (the unused `PlaceholderScene` was deleted with the legacy code). Streaks are recorded once, when the match result is known (not when the name is saved, as in the legacy, so abandoning the name screen does not change them). Leaving a match through the pause menu does not touch the streaks (user decision 2026-12-21: abandoning is not a loss). Name entry is keyboard-only, as in the legacy; no on-screen letter picker for gamepads (user decision 2026-12-21: the game targets PC).
 
 Data:
 
 - File `saves/leaderboard.dat` next to the exe (`WF_SAVE_ROOT` overrides the directory for development, like `WF_ASSET_ROOT`), lines `name;points;wins`, LF on write, LF or CRLF on read (the legacy file is CRLF and has the same line format). Written to a temp file and renamed over the target. Read once when the scene opens, written only when a score is saved.
-- First run (no save file): imports `assets/data/legacy_leaderboard.dat` (a byte copy of the root `leaderboard.dat`, which stays untouched until slice 6) and writes it to `saves/`, so the import happens once. The legacy read the file from the working directory, which the new exe cannot rely on, hence the seed inside assets.
+- First run (no save file): imports `assets/data/legacy_leaderboard.dat` (a byte copy of the legacy root `leaderboard.dat`, now only in the `legacy-final` tag) and writes it to `saves/`, so the import happens once. The legacy read the file from the working directory, which the new exe cannot rely on, hence the seed inside assets.
 - Load validation: lines with a missing field, non-numeric or negative numbers, an empty / blank / over-8-char name, non-printable characters or extra `;` are skipped; duplicate names are merged (points and wins summed); sorted by points, then wins, then file order (legacy bubble sort only used points).
 - Names: 1-8 printable ASCII chars, no `;` (non-ASCII bytes are dropped, as the legacy accepted only codes < 128); at least one non-space. Text comes from `SDL_EVENT_TEXT_INPUT` (`SDL_StartTextInput` while editing), BACKSPACE erases, Enter saves, ESC / button / gamepad B leave without saving. After saving, the name is locked, the hint turns into "Puntaje guardado" and Enter returns to the menu.
 - Points and wins: points accumulate per name, each save adds one win (legacy). Totals saturate at INT_MAX.
@@ -77,7 +79,7 @@ Deviations / legacy bugs NOT ported:
 - `stoi` crash on bad lines, `;` in names, `rachas.dat` re-read every frame per row, `ganadorID` uninitialized, an unlimited table, saving on scene destruction (also on ESC): all replaced as described above. The legacy also reset nothing on BothLose (no such outcome existed).
 - Not verified by hand: typing with a real keyboard (text input events cannot be injected from the screenshot flow); logic is covered by the `NameEditor` tests.
 
-### Slice 4: HUD and pause (implemented, not committed)
+### Slice 4: HUD and pause
 
 Code: `ui/CombatHudLogic` (SDL-free layout and message logic, tested in `tests/ui/CombatHudLogicTests.cpp`), `ui/CombatHud` (SDL drawing with `TextureCache`, `FontCache` and cached `TextLabel`s), pause and messages wired in `CombatScene`; `ui/FighterAnimations` gained `knockoutDuration` / `knockoutFinished`. Dev flag `--stage dojo|bamboo` (next to `--start-scene`) forces the stage. No change in `core`.
 
@@ -103,7 +105,7 @@ Legacy bugs NOT ported (slice 4):
 
 Not replicable / judgement calls: points shown include the core time bonus (10 pts/s, user decision) instead of the legacy 100 pts/s; the round number in the banner repeats on a replayed (drawn) round, because core keeps the number.
 
-### Slice 3: stage, parallax and camera (implemented, not committed)
+### Slice 3: stage, parallax and camera
 
 Code: `ui/StageLayout` (SDL-free geometry + camera, tested in `tests/ui/StageLayoutTests.cpp`), `ui/CombatStage` (SDL drawing, P1/P2 indicators), wired in `CombatScene::render`. Textures copied to `assets/Stage/{Dojo,Bamboo}` (legacy `sprites/dojo/`); indicators reuse `assets/Fondo/P1.png|P2.png`.
 
@@ -148,10 +150,10 @@ Features to preserve:
 Suggested slicing:
 
 1. **Done** `core/combat/`: fighter state machine, physics with `dt`, hitboxes, damage rules, round/match rules, all with tests. No SDL. Rules and numbers: [COMBAT_RULES.md](COMBAT_RULES.md) ("Decisions for the port").
-2. **Done (pending user check)** `ui/`: sprite animation and drawing per character.
-3. **Done (pending user check)** `ui/`: stage with parallax and camera.
-4. **Done (pending user check)** `ui/`: HUD (life bars, clock, round results), pause.
-5. **Done (pending user check)** Wire Selector → Combat → Leaderboard (see "Slice 5").
+2. **Done** `ui/`: sprite animation and drawing per character.
+3. **Done** `ui/`: stage with parallax and camera.
+4. **Done** `ui/`: HUD (life bars, clock, round results), pause.
+5. **Done** Wire Selector → Combat → Leaderboard (see "Slice 5").
 
 Legacy bugs to NOT port (found in the initial analysis):
 

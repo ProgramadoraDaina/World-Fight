@@ -111,7 +111,6 @@ add_executable(world_fight
     src/ui/InstructionsScene.cpp
     src/ui/LeaderboardScene.cpp
     src/ui/MenuScene.cpp
-    src/ui/PlaceholderScene.cpp
     src/ui/SelectorScene.cpp
     src/ui/SpriteSheetScene.cpp
 )
